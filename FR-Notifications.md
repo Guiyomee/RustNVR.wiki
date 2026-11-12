@@ -1,0 +1,129 @@
+# Notifications
+
+[English](EN-Notifications)
+
+**Paramètres → Webhooks → Ajouter un webhook**, puis choisissez le **Type** en
+tête du formulaire :
+
+| Type | Pour |
+|---|---|
+| **Webhook (JSON)** | n8n, Node-RED, Home Assistant, un script : l'événement complet en JSON |
+| **Discord** | un message dans un salon |
+| **ntfy** | une notification sur le téléphone (appli ntfy), depuis ntfy.sh ou votre propre serveur |
+| **Telegram** | un message d'un bot |
+
+> ntfy, Telegram et le choix du type existent depuis la **2026.11.07**.
+> Avant, une adresse Discord était reconnue toute seule et toute autre
+> adresse recevait le JSON.
+
+Discord, ntfy et Telegram reçoivent un message lisible : un titre
+(« Personne · Jardin »), le détail (objets et scores, zones, durée…) et
+l'image jointe. Le bouton **Essayer** envoie un message d'essai tout de suite.
+
+## Ce qui déclenche un appel
+
+À cocher pour chaque webhook :
+
+| Type d'appel | Quand |
+|---|---|
+| Mouvement | début d'un mouvement, avec l'image (≈ 1 s après) |
+| Objets reconnus | l'IA a reconnu un objet, image encadrée |
+| Fin de l'événement | durée et objets, sans image |
+| Passage de ligne | une ligne de passage franchie |
+| Stockage dégradé | un NAS non monté, en lecture seule ou qui ne répond plus ; puis rétabli |
+| Caméra hors ligne / rétablie | plus d'image depuis 1 minute, puis de nouveau en ligne |
+| Erreur d'enregistrement | une caméra n'arrive plus à écrire (disque plein…), puis rétablie au segment suivant (*depuis la 2026.11.07*) |
+
+Filtres : **Caméras** (aucune cochée : toutes) et **Objets** (aucun : tous
+les événements ; sinon seulement les objets reconnus cochés, sans les simples
+mouvements). « Joindre l'image » se coche ou se décoche par webhook.
+
+Une adresse lente ou injoignable ne retarde ni RustNVR ni les autres
+webhooks : chacun a sa file, un délai de 10 s et un nouvel essai après 5 s.
+Le journal ne montre jamais l'adresse complète ni les jetons.
+
+## Personnaliser les messages *(depuis la 2026.11.07)*
+
+Dans chaque webhook Discord, ntfy ou Telegram, **Personnaliser les
+messages** : un titre et un texte pour chaque type d'appel coché. Laissés
+vides, ils gardent le message habituel, montré en exemple. Les variables
+entre accolades sont remplacées :
+
+| Pour | Variables |
+|---|---|
+| Tous | `{camera}`, `{heure}`, `{date}` |
+| Mouvement, objets, fin | `{objet}`, `{objets}`, `{zones}`, `{duree}` (fin) |
+| Passage de ligne | `{ligne}`, `{sens}`, `{compte}`, `{objet}` |
+| Stockage | `{stockage}`, `{etat}`, `{erreur}` |
+| Caméra | `{etat}` (« hors ligne », « rétablie »), `{erreur}`, `{duree}` |
+| Enregistrement | `{etat}`, `{erreur}`, `{echecs}`, `{duree}` |
+
+Exemple : titre `{objet} devant {camera}`, texte `{heure} · {zones}`. Sur
+ntfy, chaque type d'appel peut avoir sa **priorité** (de 1, sans
+notification, à 5, urgente) ; sur Telegram, être envoyé **sans son**.
+
+**Au plus une notification toutes les X minutes par caméra** (tous les
+webhooks) : le premier événement d'une caméra est envoyé en entier, les
+suivants sont sautés pendant ce délai. Pratique quand quelqu'un traîne devant
+la caméra. Les pannes (stockage, caméra, enregistrement) passent toujours.
+
+## Discord
+
+1. Dans Discord : **Paramètres du salon → Intégrations → Webhooks → Nouveau
+   webhook**, puis **Copier l'URL du webhook**.
+2. Dans RustNVR : Type **Discord**, collez l'adresse
+   (`https://discord.com/api/webhooks/…`), cochez les types d'appel,
+   **Essayer**, puis **Enregistrer**.
+
+## ntfy
+
+ntfy envoie des notifications sur le téléphone (Android, iOS) par une simple
+requête HTTP. Il tourne sur ntfy.sh (gratuit) ou dans un conteneur chez vous :
+les images de vos caméras restent alors sur votre réseau.
+
+1. Installez l'appli **ntfy** et abonnez-vous à un **sujet** au nom difficile
+   à deviner, par exemple `maison-a7k2p9` (sur ntfy.sh, le nom du sujet sert
+   de mot de passe).
+2. Dans RustNVR : Type **ntfy**, adresse du sujet
+   `https://ntfy.sh/maison-a7k2p9` (ou `https://ntfy.mondomaine/maison`).
+3. Serveur protégé : un **jeton d'accès** (`tk_…`, créé avec
+   `ntfy token add`), envoyé en `Authorization: Bearer`.
+
+Une panne (stockage, caméra, enregistrement) arrive en priorité haute avec 🚨,
+le retour à la normale avec ✅.
+
+## Telegram
+
+1. Dans Telegram, écrivez à **@BotFather** : `/newbot`, un nom, puis il donne
+   le **jeton du bot** (`123456789:AAH…`).
+2. Écrivez une fois à votre nouveau bot (ou ajoutez-le à un groupe).
+3. Trouvez l'**identifiant de la conversation** : **@userinfobot** donne le
+   vôtre, ou ouvrez `https://api.telegram.org/bot<jeton>/getUpdates` après
+   avoir écrit au bot (`"chat":{"id":…}` ; un groupe a un identifiant
+   négatif). Un canal public : `@nom_du_canal`.
+4. Dans RustNVR : Type **Telegram**, le jeton et l'identifiant, **Essayer**.
+
+## Webhook JSON (n8n, Node-RED, script…)
+
+RustNVR envoie un `POST` avec ce JSON :
+
+```json
+{ "type": "motion",
+  "camera": "jardin", "camera_name": "Jardin",
+  "event": { "id": 42, "kind": "motion", "start_ms": 1793607714212, "end_ms": null,
+             "score": 0.31, "zones": ["Allée"],
+             "objects": [{ "label": "person", "score": 0.87, "bbox": [0.2, 0.3, 0.4, 0.9], "zone": "Allée" }] },
+  "image": "data:image/jpeg;base64,…",
+  "rustnvr": "2026.11.07" }
+```
+
+`type` vaut `motion`, `objects`, `end` ou `test`. Les passages, le stockage,
+les caméras et les erreurs d'enregistrement ont leurs propres corps
+(`"type": "crossing"`, `"storage"`, `"camera"`, `"recording"`), décrits dans
+[API_CONTRACT.md](https://github.com/Guiyomee/RustNVR/blob/main/API_CONTRACT.md).
+
+## Et avec Home Assistant ?
+
+Si vous avez Home Assistant, son appli mobile peut aussi vous prévenir avec
+l'image d'un événement, par une automatisation sur les entités MQTT de
+RustNVR : voir [Home Assistant](FR-Home-Assistant).

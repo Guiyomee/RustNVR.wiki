@@ -1,0 +1,248 @@
+# Home Assistant
+
+[English](EN-Home-Assistant)
+
+RustNVR s'intègre à Home Assistant par **MQTT avec découverte automatique** :
+aucune intégration à installer, les entités apparaissent d'elles-mêmes.
+Vérifié avec une installation Home Assistant réelle. Les exemples
+d'automatisations ci-dessous utilisent ces entités ; vérifiez les
+identifiants exacts dans **Paramètres → Appareils et services → Entités**.
+
+## 1. Connecter RustNVR
+
+1. Dans Home Assistant : installez le module complémentaire **Mosquitto
+   broker** et l'intégration **MQTT** ; créez un utilisateur Home Assistant
+   dédié (par exemple `rustnvr`), que le broker accepte.
+2. Dans RustNVR : **Paramètres → MQTT / Home Assistant**, cochez « Se
+   connecter », saisissez l'adresse de Home Assistant, le port `1883` (ou
+   `8883` avec TLS), l'utilisateur et le mot de passe, puis **Enregistrer et
+   se connecter**. L'état passe à « Connecté ».
+3. Dans Home Assistant : **Paramètres → Appareils et services → MQTT** : un
+   appareil « RustNVR » et un appareil par caméra.
+
+Topics, TLS, comportement en cas de panne :
+[docs/MQTT.md](https://github.com/Guiyomee/RustNVR/blob/main/docs/MQTT.md).
+
+## 2. Entités
+
+Pour une caméra nommée « Jardin » :
+
+| Entité | Identifiant | Usage |
+|---|---|---|
+| Mouvement | `binary_sensor.jardin_mouvement` | déclencheur d'automatisations |
+| Connexion | `binary_sensor.jardin_connexion` | caméra hors ligne |
+| Enregistrement continu | `binary_sensor.jardin_enregistrement_continu` | état |
+| Détection de mouvement | `switch.jardin_detection_de_mouvement` | activer / couper la détection |
+| Enregistrement du son | `switch.jardin_enregistrement_du_son` | enregistrer ou non le son |
+| Vision nocturne | `binary_sensor.jardin_vision_nocturne` | la caméra filme en infrarouge (image en noir et blanc) *(depuis la 2026.11.07)* |
+| Redémarrer la caméra | `button.jardin_redemarrer_la_camera` | caméras avec un port ONVIF *(depuis la 2026.11.07)* |
+| Caméra active | `switch.jardin_camera_active` | coupé : caméra en pause (ni connexion, ni enregistrement) jusqu'à ce qu'on le rallume ou au redémarrage de RustNVR *(depuis la 2026.11.07)* |
+| Personne | `binary_sensor.jardin_personne` (avec l'IA) | personne reconnue pendant le mouvement |
+| Dernier mouvement | `camera.jardin_dernier_mouvement` | image du début du dernier événement |
+| Dernière personne | `camera.jardin_derniere_personne` (avec l'IA) | image de la personne reconnue, avec son cadre |
+| Mode d'enregistrement | `select.jardin_mode_d_enregistrement` | « Continu », « Sur mouvement », « Arrêté » |
+| Créer un événement | `button.jardin_creer_un_evenement` | événement manuel de 30 s (sonnette, alarme…) |
+| Prendre une capture | `button.jardin_prendre_une_capture` | image tout de suite, sur l'entité « Capture » |
+| Capture | `camera.jardin_capture` | dernière image prise par le bouton |
+| Position PTZ | `select.jardin_position_ptz` | caméras motorisées : aller à une position enregistrée |
+| Présents · ligne | `sensor.…` et un bouton de remise à zéro | lignes qui comptent les présences |
+
+Appareil « RustNVR » : `sensor.rustnvr_cameras_en_ligne`,
+`sensor.rustnvr_disque_des_enregistrements` (% utilisé), « Espace disque
+faible » et « Stockage dégradé » (`binary_sensor`, classe « problème »), et
+`switch.rustnvr_detection_toutes_les_cameras` : détection en marche ou en
+pause sur toutes les caméras.
+
+Certains identifiants suivent la règle de nommage de Home Assistant sans
+avoir été relevés sur une vraie installation : vérifiez-les dans la liste
+des entités. Toutes passent à « indisponible » quand RustNVR s'arrête.
+
+## 3. Le direct dans Home Assistant
+
+L'entité `camera` de MQTT est l'image fixe du dernier mouvement. Pour la
+vidéo en direct, activez la [republication RTSP](FR-Cameras#republication-rtsp),
+puis ajoutez l'intégration **Generic Camera** avec l'adresse affichée dans
+l'onglet Configuration de la caméra :
+
+```
+rtsp://<machine-rustnvr>:8554/jardin/sub     (sous-flux, plus léger)
+rtsp://<machine-rustnvr>:8554/jardin         (flux principal)
+```
+
+Transport **TCP** ; identifiant et mot de passe de la republication, ou ceux
+de la caméra si elle a les siens. Home Assistant lit le flux que RustNVR
+reçoit déjà : la caméra ne voit toujours qu'une connexion, et rien n'est
+converti (une caméra H.265 reste en H.265). Si Home Assistant tourne sur une
+autre machine, l'adresse d'écoute doit être `0.0.0.0:8554`, avec un mot de
+passe ; ne l'exposez pas sur Internet.
+
+Exemple de tableau de bord :
+
+```yaml
+type: vertical-stack
+cards:
+  - type: picture-entity
+    entity: camera.jardin_dernier_mouvement
+    name: Jardin — dernier mouvement
+    camera_view: auto
+  - type: entities
+    entities:
+      - binary_sensor.jardin_mouvement
+      - binary_sensor.jardin_connexion
+      - switch.jardin_detection_de_mouvement
+      - sensor.rustnvr_cameras_en_ligne
+      - sensor.rustnvr_disque_des_enregistrements
+```
+
+## 4. Automatisations
+
+Remplacez `mobile_app_mon_telephone` par votre appareil.
+
+**Notification avec l'image du mouvement.** Le délai laisse à RustNVR le
+temps de publier l'image (prise moins d'une seconde après le début) :
+
+```yaml
+alias: Mouvement au jardin
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.jardin_mouvement
+    to: "on"
+actions:
+  - delay: "00:00:02"
+  - action: notify.mobile_app_mon_telephone
+    data:
+      title: Mouvement — Jardin
+      message: "{{ now().strftime('%H:%M:%S') }}"
+      data:
+        image: /api/camera_proxy/camera.jardin_dernier_mouvement
+mode: single
+```
+
+**Notification quand une personne est reconnue** (IA, voir
+[Détection et IA](FR-Detection-et-IA)) : l'image est celle où la personne a
+été reconnue, avec son cadre, publiée avant que le capteur passe à « on ».
+
+```yaml
+alias: Personne au jardin
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.jardin_personne
+    to: "on"
+actions:
+  - action: notify.mobile_app_mon_telephone
+    data:
+      title: Personne détectée — Jardin
+      message: "{{ now().strftime('%H:%M:%S') }}"
+      data:
+        image: /api/camera_proxy/camera.jardin_derniere_personne
+mode: single
+```
+
+**Mettre toute la détection en pause** quand quelqu'un est à la maison, la
+reprendre au départ, sans toucher aux réglages des caméras :
+
+```yaml
+alias: RustNVR selon présence
+triggers:
+  - trigger: state
+    entity_id: zone.home
+actions:
+  - action: >-
+      {{ 'switch.turn_off' if states('zone.home') | int(0) > 0 else 'switch.turn_on' }}
+    target:
+      entity_id: switch.rustnvr_detection_toutes_les_cameras
+```
+
+Pour une seule caméra, la même chose sur
+`switch.jardin_detection_de_mouvement`. Pour **couper complètement une
+caméra d'intérieur** quand quelqu'un est là (ni connexion, ni
+enregistrement), la même automatisation sur `switch.salon_camera_active` :
+RustNVR la reprend au départ, ou à son prochain redémarrage.
+
+**Sonnette** : créer un événement et prendre une image quand on sonne
+(`binary_sensor.sonnette` est à remplacer par votre sonnette) :
+
+```yaml
+alias: Sonnette
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.sonnette
+    to: "on"
+actions:
+  - action: button.press
+    target:
+      entity_id:
+        - button.entree_creer_un_evenement
+        - button.entree_prendre_une_capture
+  - delay: "00:00:03"
+  - action: notify.mobile_app_mon_telephone
+    data:
+      title: On sonne
+      message: "{{ now().strftime('%H:%M:%S') }}"
+      data:
+        image: /api/camera_proxy/camera.entree_capture
+mode: single
+```
+
+Un événement d'une autre durée : `mqtt.publish` sur
+`rustnvr/entree/event/create` avec `payload: "120"` (secondes).
+
+**Tout enregistrer quand l'alarme est armée** (« Sur mouvement » le reste du
+temps) :
+
+```yaml
+alias: Enregistrement selon l'alarme
+triggers:
+  - trigger: state
+    entity_id: alarm_control_panel.maison
+actions:
+  - action: select.select_option
+    target:
+      entity_id: select.jardin_mode_d_enregistrement
+    data:
+      option: >-
+        {{ 'Continu' if is_state('alarm_control_panel.maison', 'armed_away') else 'Sur mouvement' }}
+```
+
+**Caméra hors ligne depuis 5 minutes**, **disque presque plein** :
+
+```yaml
+alias: Caméra hors ligne
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.jardin_connexion
+    to: "off"
+    for: "00:05:00"
+actions:
+  - action: notify.mobile_app_mon_telephone
+    data:
+      message: La caméra Jardin ne répond plus depuis 5 minutes.
+```
+
+```yaml
+alias: Disque RustNVR presque plein
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.rustnvr_disque_des_enregistrements
+    above: 90
+actions:
+  - action: notify.mobile_app_mon_telephone
+    data:
+      message: "Disque des enregistrements à {{ states('sensor.rustnvr_disque_des_enregistrements') }} %."
+```
+
+Le switch de détection a le même effet que la case de l'interface : le
+réglage est enregistré et survit au redémarrage. Couper la détection
+n'arrête pas l'enregistrement continu ; une caméra « sur mouvement »
+n'enregistre plus tant que la détection est coupée.
+
+## 5. Limites
+
+- Pas de relecture dans Home Assistant : ouvrez l'interface RustNVR (par
+  exemple une carte bouton avec une action `url`).
+- Les noms des entités sont en français (Home Assistant ne les traduit pas).
+- Le mode d'enregistrement ne se change que pour les caméras ajoutées depuis
+  l'interface (celles de `config.toml` restent comme le fichier le dit).
+- Seules « Personne » et « Dernière personne » sont des entités : les autres
+  objets reconnus sont dans le message MQTT `event`, et leur image dans
+  `rustnvr/<caméra>/<objet>/snapshot` (à déclarer soi-même comme caméra MQTT).

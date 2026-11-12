@@ -1,0 +1,84 @@
+# Enregistrement et stockage
+
+[English](EN-Storage)
+
+## Comment RustNVR enregistre
+
+- Le flux de la caméra est écrit **tel quel** en MP4 fragmenté, sans être
+  décodé ni réencodé, en segments d'une durée réglable, coupés sur une image
+  clé.
+- Chaque segment est d'abord écrit en `.mp4.part`, mis sur disque, puis
+  renommé : une coupure de courant laisse au pire un segment partiel, réparé
+  automatiquement au démarrage suivant.
+- **Les fichiers sont la référence** :
+  `<dossier>/<caméra>/<AAAA-MM-JJ>/<AAAAMMJJTHHMMSS.mmmZ>.mp4` (heure UTC).
+  Ce sont des MP4 ordinaires, lisibles sans RustNVR (VLC, FFmpeg).
+
+Par caméra, **Quand enregistrer** :
+
+- **En continu** : tout le temps ;
+- **Seulement sur mouvement** : chaque événement, avec les secondes d'avant
+  (5 s par défaut, gardées en mémoire) et d'après. Il faut que la détection
+  de mouvement soit active sur la caméra (voir [Détection et IA](FR-Detection-et-IA)).
+
+L'enregistrement ne dépend jamais de la détection ni de l'IA : une panne de
+celles-ci n'arrête pas les vidéos.
+
+## Points de stockage
+
+**Paramètres → Stockage** liste les points de stockage. Chaque caméra
+enregistre sur un ou plusieurs d'entre eux (dans sa fiche) ; le point « par
+défaut » sert aux nouvelles caméras.
+
+| Type | Comment |
+|---|---|
+| **Disque local** | le dossier des enregistrements |
+| **Dossier / partage NAS monté** | un partage SMB ou NFS monté dans le système (fstab), écrit directement |
+| **S3** (Amazon, MinIO, Backblaze, Wasabi…) | segments terminés envoyés un par un depuis un dossier d'attente local |
+| **SFTP** | idem, vers un serveur SSH ; clé du serveur vérifiée |
+
+**NAS : cochez « Partage réseau monté obligatoire ».** RustNVR vérifie alors
+que le partage est vraiment monté avant d'écrire : sans cela, un NAS absent
+laisserait RustNVR remplir le dossier vide du disque système. Pendant une
+panne du NAS, l'enregistrement **se replie sur le disque local**, puis
+reprend sur le NAS à son retour. L'interface (cloche), MQTT et les
+[notifications](FR-Notifications) signalent un stockage dégradé.
+
+Sous Docker, montez le partage sur l'hôte, ajoutez-le aux `volumes` (par
+exemple `/mnt/nas/rustnvr:/nas`), donnez le dossier au compte 1000
+(`sudo chown -R 1000:1000 /mnt/nas/rustnvr`), puis déclarez `/nas`. Sous
+Proxmox, l'option `--smb` du script d'installation fait tout cela.
+
+## Rétention
+
+Par point de stockage et, si besoin, par caméra :
+
+- **Conserver (jours)** : les vidéos plus anciennes sont supprimées ;
+- **Taille max. (Go)** : les plus anciennes partent au-delà ;
+- **Espace libre min. (Go)** : réserve gardée sur le disque.
+
+Appliquée toutes les 10 minutes. S3 et SFTP n'ont pas de rétention côté
+distant : utilisez les règles de cycle de vie du bucket, ou un nettoyage sur
+le serveur.
+
+## Relire, exporter, protéger
+
+- **Lecture** : timeline par jour, plusieurs caméras synchronisées, vitesses
+  ×1 à ×8, segments enchaînés sans pause.
+- **Exporter** : un seul MP4 de la période choisie, copié tel quel ou
+  converti en H.264 pour un lecteur sans H.265 (FFmpeg nécessaire).
+- **Protéger** : la période choisie échappe à la rétention et à la réserve
+  d'espace (31 jours au plus par protection), par exemple pour garder la
+  preuve d'un incident.
+
+## Sauvegarder la configuration
+
+**Paramètres → Sauvegarde → Créer une sauvegarde** : un fichier `.rnvrbak`
+chiffré par une **phrase secrète**, avec les caméras et leurs mots de passe,
+le stockage, MQTT, l'IA, les webhooks, les zones et les lignes. Pour
+restaurer (même page), RustNVR montre d'abord un aperçu, fichier par
+fichier ; la restauration prend effet au redémarrage suivant. Pratique avant
+une réinstallation ou un changement de machine (Docker → LXC par exemple).
+
+Les vidéos ne sont pas dans cette sauvegarde : ce sont des fichiers MP4
+ordinaires, à copier comme tels.
