@@ -40,7 +40,9 @@ cameras.
 share is really mounted before writing: otherwise a missing NAS would let
 RustNVR fill the empty folder on the system disk. While the NAS is down,
 recording **falls back to the local disk**, then goes back to the NAS when it
-returns. The interface (bell), MQTT and the [notifications](EN-Notifications)
+returns. *(Since 2026.11.08)* The segment being written when the NAS fails
+is not lost: its end goes on on the local disk, and its start, already on the
+NAS, is recovered a few minutes after the NAS returns. The interface (bell), MQTT and the [notifications](EN-Notifications)
 report a degraded storage.
 
 With Docker, mount the share on the host, add it to `volumes` (for example
@@ -68,6 +70,10 @@ use the bucket's lifecycle rules, or a clean-up on the server.
 - **Protect**: the chosen period escapes the retention and the free-space
   reserve (31 days at most per protection), for example to keep the proof
   of an incident.
+- **Bookmark** *(since 2026.11.08)*: a note on the moment being played
+  (« parcel delivery »). It shows on the timeline and in the « Signets du
+  jour » list (« Lire » button), on every device. It does not protect the
+  video: combine it with « Protect » to keep it.
 
 ## Backing up the configuration
 

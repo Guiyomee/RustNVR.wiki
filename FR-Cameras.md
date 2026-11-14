@@ -73,6 +73,15 @@ marques, sans IA : la caméra affiche **Vision nocturne** (🌙) et Home
 Assistant a un capteur du même nom. Une caméra à vision nocturne **en
 couleur** (projecteur, « starlight ») reste en « jour » : c'est voulu.
 
+## Ordre des caméras *(depuis la 2026.11.08)*
+
+Sur la vue d'ensemble, un administrateur range les caméras en glissant leur
+vignette par la poignée. L'ordre est gardé par RustNVR : le même sur
+l'ordinateur, le téléphone et pour tous les comptes, et sur toutes les pages
+(Lecture, Événements…). « Ordre par défaut » revient à celui de la
+configuration. Le nombre de caméras par ligne, lui, reste propre à chaque
+appareil.
+
 ## La page d'une caméra
 
 - **Direct** : la vidéo dans le navigateur, ≈ 0,5 s de retard, sans

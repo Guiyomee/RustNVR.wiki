@@ -39,6 +39,11 @@ Filters: **Cameras** (none ticked: all) and **Objects** (none: every event;
 otherwise only the ticked recognized objects, without plain motion).
 « Attach the picture » is ticked or not per webhook.
 
+**Schedule** *(since 2026.11.08)*: ranges (days and hours) limit the sending
+of detections (motion, objects, crossings), for example only at night or
+while you are at work. An event follows the time it starts at. Failures
+(storage, camera, recording) always go through.
+
 A slow or unreachable address delays neither RustNVR nor the other webhooks:
 each has its own queue, a 10 s timeout and one more try after 5 s. The log
 never shows the full address nor the tokens.
@@ -67,6 +72,15 @@ urgent); on Telegram it can be sent **without sound**.
 the first event of a camera is sent whole, the next ones are skipped during
 the wait. Handy when someone hangs around in front of the camera. Failures
 (storage, camera, recording) always go through.
+
+## Video of the event *(since 2026.11.08)*
+
+For Discord, ntfy and Telegram, « Also send a short video » adds a second
+message with a few seconds of the event (from 2 s before it starts, 15 s at
+most). It arrives about a minute after the picture: RustNVR waits for the
+recording of that moment to be finished. The video is light (H.264, 480
+lines) and privacy masks are blacked out in it. It needs FFmpeg (already
+there with Docker and the archive).
 
 ## Discord
 
@@ -115,7 +129,7 @@ RustNVR sends a `POST` with this JSON:
              "score": 0.31, "zones": ["Path"],
              "objects": [{ "label": "person", "score": 0.87, "bbox": [0.2, 0.3, 0.4, 0.9], "zone": "Path" }] },
   "image": "data:image/jpeg;base64,…",
-  "rustnvr": "2026.11.07" }
+  "rustnvr": "2026.11.08" }
 ```
 
 `type` is `motion`, `objects`, `end` or `test`. Crossings, storage, cameras

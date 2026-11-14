@@ -24,8 +24,21 @@ Chaque mouvement devient un **événement** : vignette, page Événements,
 timeline de la lecture, MQTT et [notifications](FR-Notifications). Un
 événement se termine quelques secondes après la fin du mouvement.
 
+*(Depuis la 2026.11.08)* La page Événements cherche jusqu'à 30 jours d'un
+coup, par objet reconnu et par zone (après avoir choisi une caméra). Sur la
+timeline, un événement avec un objet reconnu est marqué en vert et nommé ; sa
+vignette s'affiche au survol.
+
 Ombres, feuillage et pluie peuvent déclencher : baissez la sensibilité,
 dessinez des zones, ou ajoutez l'IA pour ne garder que ce qui compte.
+
+**Programmation** *(depuis la 2026.11.08)* : dans l'onglet Détection, des
+plages (jours et heures, par exemple « tous les jours de 22:00 à 06:00 » ou
+« samedi et dimanche, toute la journée ») limitent la détection de la
+caméra. En dehors, les mouvements et les passages ne comptent pas : ni
+événement, ni notification, et une caméra « sur mouvement » n'enregistre
+pas. L'enregistrement continu et les événements manuels ne changent pas.
+Sans plage, la détection fonctionne tout le temps.
 
 **Mettre en pause toute la détection** (mode « présent ») : l'interrupteur
 « Détection (toutes les caméras) » de Home Assistant (ou MQTT). L'interface
@@ -73,7 +86,10 @@ Réglages utiles :
 
 - **Confiance minimale** : 0,5 est un bon départ pour le modèle intégré ;
   un seuil **plus exigeant la nuit** évite les insectes et la pluie dans
-  l'infrarouge.
+  l'infrarouge. La nuit peut suivre des heures fixes, ou *(depuis la
+  2026.11.08)* la **vision nocturne de chaque caméra** : le seuil de nuit
+  s'applique dès qu'elle passe en noir et blanc, y compris un jour sombre ou
+  dans un garage.
 - **Objets à reconnaître** : globalement, puis par caméra (onglet Détection).
 - **Objets par zone** : une personne ne compte que si ses pieds sont dans
   une zone où « Personne » est cochée ; quelqu'un sur le trottoir est ignoré.

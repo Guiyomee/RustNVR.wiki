@@ -41,7 +41,10 @@ défaut » sert aux nouvelles caméras.
 que le partage est vraiment monté avant d'écrire : sans cela, un NAS absent
 laisserait RustNVR remplir le dossier vide du disque système. Pendant une
 panne du NAS, l'enregistrement **se replie sur le disque local**, puis
-reprend sur le NAS à son retour. L'interface (cloche), MQTT et les
+reprend sur le NAS à son retour. *(Depuis la 2026.11.08)* Le segment en
+cours au moment de la panne n'est pas perdu : sa fin continue sur le disque
+local, et son début, déjà sur le NAS, est récupéré quelques minutes après le
+retour du NAS. L'interface (cloche), MQTT et les
 [notifications](FR-Notifications) signalent un stockage dégradé.
 
 Sous Docker, montez le partage sur l'hôte, ajoutez-le aux `volumes` (par
@@ -61,7 +64,7 @@ Appliquée toutes les 10 minutes. S3 et SFTP n'ont pas de rétention côté
 distant : utilisez les règles de cycle de vie du bucket, ou un nettoyage sur
 le serveur.
 
-## Relire, exporter, protéger
+## Relire, exporter, protéger, noter
 
 - **Lecture** : timeline par jour, plusieurs caméras synchronisées, vitesses
   ×1 à ×8, segments enchaînés sans pause.
@@ -70,6 +73,10 @@ le serveur.
 - **Protéger** : la période choisie échappe à la rétention et à la réserve
   d'espace (31 jours au plus par protection), par exemple pour garder la
   preuve d'un incident.
+- **Signet** *(depuis la 2026.11.08)* : une note sur le moment en cours de
+  lecture (« livraison colis »). Il apparaît sur la timeline et dans la liste
+  « Signets du jour » (bouton « Lire »), sur tous les appareils. Il ne
+  protège pas la vidéo : combinez avec « Protéger » pour la garder.
 
 ## Sauvegarder la configuration
 

@@ -46,6 +46,7 @@ are their identifiers. For a camera named « Jardin » (garden):
 | Prendre une capture (take a capture) | `button.jardin_prendre_une_capture` | a picture right now, on the « Capture » entity |
 | Capture | `camera.jardin_capture` | last picture taken by the button |
 | Position PTZ | `select.jardin_position_ptz` | motorised cameras: go to a saved position |
+| PTZ gauche, droite, haut, bas, zoom avant, zoom arrière (left, right, up, down, zoom in, zoom out) | `button.jardin_ptz_gauche`… | motorised cameras: each press moves the camera for a moment *(since 2026.11.08)* |
 | Présents · line | `sensor.…` and a reset button | lines counting presence |
 
 « RustNVR » device: `sensor.rustnvr_cameras_en_ligne` (cameras online),
@@ -95,7 +96,53 @@ cards:
       - sensor.rustnvr_disque_des_enregistrements
 ```
 
-## 4. Automations
+## 4. The interface in the side panel *(since 2026.11.08)*
+
+The whole RustNVR interface (live view, playback, events, settings) can open
+in Home Assistant's side panel, like Frigate with « Frigate Proxy ». It is
+the **RustNVR Proxy** app, shipped in the RustNVR repository, for Home
+Assistant OS or Supervised. RustNVR keeps running where it is (Docker,
+Proxmox, Debian): the app only relays. No extra port to open: everything goes
+through Home Assistant, including from its mobile app and remotely.
+
+1. **Settings → Apps → App store → ⋮ → Repositories**: add
+   `https://github.com/Guiyomee/RustNVR`.
+2. Install **RustNVR Proxy**. In **Configuration**, set `server` to the
+   address of RustNVR as Home Assistant sees it, without a path, for example
+   `http://192.168.1.10:8080` (or `https://…` if RustNVR serves HTTPS
+   itself).
+3. Start the app and tick **« Show in sidebar »**. The **RustNVR** panel opens
+   the interface; if accounts are set up, sign in once (the session is kept).
+
+If accounts are set up, declare Home Assistant as a trusted proxy: failed
+logins then lock out the person who mistyped, not the whole of Home Assistant
+(see [Accounts and security](EN-Accounts-and-security)).
+
+```toml
+[web]
+trusted_proxies = ["192.168.1.5", "172.30.32.0/23"]   # Home Assistant's IP, internal network of its apps
+```
+
+**Troubleshooting**
+
+- **Blank page or « 502 »**: Home Assistant cannot reach RustNVR; check
+  `server` (the app's log).
+- **« … will not allow the page to be displayed when embedded by another
+  site »** (or « refused to connect »): RustNVR serves HTTPS itself and
+  `server` starts with `http://`. RustNVR then sends the browser to its
+  direct address, which refuses to be shown in a frame. Set `server` to
+  `https://…` and restart the app.
+- **The interface shows but no video**: the live view uses a WebSocket; a
+  reverse proxy in front of Home Assistant must let them through (Home
+  Assistant itself already needs that).
+- **Back to the login page with no message**: the browser refuses the
+  session cookie. A `rustnvr_session` cookie left by a direct HTTPS visit to
+  the same address can get in the way: clear the cookies of Home Assistant's
+  site.
+- **« cross-origin request refused »**: a reverse proxy in front of Home
+  Assistant must pass the original `Host` header (or `X-Forwarded-Host`).
+
+## 5. Automations
 
 Replace `mobile_app_my_phone` with your device.
 
@@ -237,10 +284,10 @@ the setting is saved and survives a restart. Turning detection off does not
 stop continuous recording; a camera « on motion » records nothing while
 detection is off.
 
-## 5. Limits
+## 6. Limits
 
-- No playback in Home Assistant: open the RustNVR interface (for example a
-  button card with a `url` action).
+- No playback in Home Assistant cards: open the RustNVR interface, in the
+  side panel (see above) or through a button card with a `url` action.
 - Entity names are in French.
 - The recording mode can only be changed for cameras added from the
   interface (those of `config.toml` stay as the file says).

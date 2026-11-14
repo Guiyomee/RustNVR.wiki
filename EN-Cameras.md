@@ -72,6 +72,14 @@ AI: the camera shows **Night vision** (🌙) and Home Assistant gets a
 « Vision nocturne » sensor. A camera with **colour** night vision (spotlight,
 « starlight ») stays « day »: that is intended.
 
+## Camera order *(since 2026.11.08)*
+
+On the overview, an administrator arranges the cameras by dragging their
+tile by its grip. RustNVR keeps the order: the same on the computer, the
+phone and for every account, and on every page (Playback, Events…).
+« Ordre par défaut » (default order) goes back to the configuration's. The
+number of cameras per row stays specific to each device.
+
 ## The page of a camera
 
 - **Live**: the video in the browser, ≈ 0.5 s behind, without re-encoding.

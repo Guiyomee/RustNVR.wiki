@@ -38,6 +38,12 @@ Filtres : **Caméras** (aucune cochée : toutes) et **Objets** (aucun : tous
 les événements ; sinon seulement les objets reconnus cochés, sans les simples
 mouvements). « Joindre l'image » se coche ou se décoche par webhook.
 
+**Programmation** *(depuis la 2026.11.08)* : des plages (jours et heures)
+limitent l'envoi des détections (mouvement, objets, passages), par exemple
+seulement la nuit ou quand vous travaillez. Un événement suit l'heure à
+laquelle il commence. Les pannes (stockage, caméra, enregistrement) passent
+toujours.
+
 Une adresse lente ou injoignable ne retarde ni RustNVR ni les autres
 webhooks : chacun a sa file, un délai de 10 s et un nouvel essai après 5 s.
 Le journal ne montre jamais l'adresse complète ni les jetons.
@@ -66,6 +72,15 @@ notification, à 5, urgente) ; sur Telegram, être envoyé **sans son**.
 webhooks) : le premier événement d'une caméra est envoyé en entier, les
 suivants sont sautés pendant ce délai. Pratique quand quelqu'un traîne devant
 la caméra. Les pannes (stockage, caméra, enregistrement) passent toujours.
+
+## Vidéo de l'événement *(depuis la 2026.11.08)*
+
+Pour Discord, ntfy et Telegram, « Envoyer aussi une courte vidéo » ajoute un
+second message avec quelques secondes de l'événement (de 2 s avant son début
+à 15 s au plus). Il arrive environ une minute après la photo : RustNVR attend
+que l'enregistrement de ce moment soit fini. La vidéo est légère (H.264,
+480 lignes) et les masques de confidentialité y sont noircis. Il faut
+FFmpeg (déjà là avec Docker et l'archive).
 
 ## Discord
 
@@ -114,7 +129,7 @@ RustNVR envoie un `POST` avec ce JSON :
              "score": 0.31, "zones": ["Allée"],
              "objects": [{ "label": "person", "score": 0.87, "bbox": [0.2, 0.3, 0.4, 0.9], "zone": "Allée" }] },
   "image": "data:image/jpeg;base64,…",
-  "rustnvr": "2026.11.07" }
+  "rustnvr": "2026.11.08" }
 ```
 
 `type` vaut `motion`, `objects`, `end` ou `test`. Les passages, le stockage,

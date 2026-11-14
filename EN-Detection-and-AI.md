@@ -24,8 +24,20 @@ Each motion becomes an **event**: thumbnail, Events page, playback timeline,
 MQTT and [notifications](EN-Notifications). An event ends a few seconds after
 the motion stops.
 
+*(Since 2026.11.08)* The Events page searches up to 30 days at once, by
+recognized object and by zone (once a camera is chosen). On the timeline, an
+event with a recognized object is marked in green and named; its thumbnail
+shows on hover.
+
 Shadows, foliage and rain can trigger it: lower the sensitivity, draw zones,
 or add AI to keep only what matters.
+
+**Schedule** *(since 2026.11.08)*: in the Detection tab, ranges (days and
+hours, for example « every day from 22:00 to 06:00 » or « Saturday and
+Sunday, all day ») limit the camera's detection. Outside them, motion and
+crossings do not count: no event, no notification, and a camera « on
+motion » does not record. Continuous recording and manual events do not
+change. Without a range, detection works all the time.
 
 **Pausing all detection** (« at home » mode): the « Detection (all
 cameras) » switch in Home Assistant (or MQTT). The interface then shows a
@@ -70,7 +82,10 @@ Choosing a built-in model (one desktop processor core):
 Useful settings:
 
 - **Minimum confidence**: 0.5 is a good start for the built-in model; a
-  **stricter threshold at night** avoids insects and rain in infrared.
+  **stricter threshold at night** avoids insects and rain in infrared. The
+  night can follow fixed hours, or *(since 2026.11.08)* **each camera's night
+  vision**: the night threshold applies as soon as it switches to black and
+  white, a dark day or a garage included.
 - **Objects to recognize**: globally, then per camera (Detection tab).
 - **Objects per zone**: a person only counts when their feet are in a zone
   where « Person » is ticked; someone on the pavement is ignored.

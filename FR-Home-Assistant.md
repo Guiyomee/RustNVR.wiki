@@ -45,6 +45,7 @@ Pour une caméra nommée « Jardin » :
 | Prendre une capture | `button.jardin_prendre_une_capture` | image tout de suite, sur l'entité « Capture » |
 | Capture | `camera.jardin_capture` | dernière image prise par le bouton |
 | Position PTZ | `select.jardin_position_ptz` | caméras motorisées : aller à une position enregistrée |
+| PTZ gauche, droite, haut, bas, zoom avant, zoom arrière | `button.jardin_ptz_gauche`… | caméras motorisées : chaque appui fait bouger la caméra un court instant *(depuis la 2026.11.08)* |
 | Présents · ligne | `sensor.…` et un bouton de remise à zéro | lignes qui comptent les présences |
 
 Appareil « RustNVR » : `sensor.rustnvr_cameras_en_ligne`,
@@ -94,7 +95,57 @@ cards:
       - sensor.rustnvr_disque_des_enregistrements
 ```
 
-## 4. Automatisations
+## 4. L'interface dans la barre latérale *(depuis la 2026.11.08)*
+
+Toute l'interface de RustNVR (direct, relecture, événements, réglages) peut
+s'ouvrir dans la barre latérale de Home Assistant, comme Frigate avec
+« Frigate Proxy ». C'est l'app **RustNVR Proxy**, fournie dans le dépôt de
+RustNVR, pour Home Assistant OS ou Supervised. RustNVR continue de tourner où
+il est (Docker, Proxmox, Debian) : l'app ne fait que relayer. Pas de port à
+ouvrir en plus : on passe par Home Assistant, y compris depuis son appli
+mobile et à distance.
+
+1. **Paramètres → Apps → Magasin d'apps → ⋮ → Dépôts** : ajoutez
+   `https://github.com/Guiyomee/RustNVR`.
+2. Installez **RustNVR Proxy**. Dans **Configuration**, réglez `server` sur
+   l'adresse de RustNVR vue depuis Home Assistant, sans chemin, par exemple
+   `http://192.168.1.10:8080` (ou `https://…` si RustNVR sert lui-même le
+   HTTPS).
+3. Démarrez l'app et cochez **« Afficher dans la barre latérale »**. Le
+   panneau **RustNVR** ouvre l'interface ; si des comptes sont configurés,
+   connectez-vous une fois (la session est gardée).
+
+Si des comptes sont configurés, déclarez Home Assistant comme proxy de
+confiance : les échecs de connexion bloquent alors la personne qui se trompe,
+et non Home Assistant tout entier (voir
+[Comptes et sécurité](FR-Comptes-et-securite)).
+
+```toml
+[web]
+trusted_proxies = ["192.168.1.5", "172.30.32.0/23"]   # IP de Home Assistant, réseau interne de ses apps
+```
+
+**Dépannage**
+
+- **Page blanche ou « 502 »** : RustNVR est injoignable depuis Home
+  Assistant ; vérifiez `server` (journal de l'app).
+- **« … ne permettra pas d'afficher la page si celle-ci est intégrée par un
+  autre site »** (ou « refused to connect ») : RustNVR sert lui-même le HTTPS
+  et `server` commence par `http://`. Il renvoie alors le navigateur vers
+  son adresse directe, qui refuse d'être affichée dans un cadre. Mettez
+  `server` en `https://…` et redémarrez l'app.
+- **L'interface s'affiche mais pas la vidéo** : le direct passe par un
+  WebSocket ; un reverse proxy placé devant Home Assistant doit les laisser
+  passer (c'est déjà nécessaire pour Home Assistant lui-même).
+- **Retour à la page de connexion sans message** : le navigateur refuse le
+  cookie de session. Un cookie `rustnvr_session` laissé par un accès direct
+  en HTTPS à la même adresse peut gêner : effacez les cookies du site de Home
+  Assistant.
+- **« cross-origin request refused »** : un reverse proxy devant Home
+  Assistant doit transmettre l'en-tête `Host` d'origine (ou
+  `X-Forwarded-Host`).
+
+## 5. Automatisations
 
 Remplacez `mobile_app_mon_telephone` par votre appareil.
 
@@ -236,10 +287,11 @@ réglage est enregistré et survit au redémarrage. Couper la détection
 n'arrête pas l'enregistrement continu ; une caméra « sur mouvement »
 n'enregistre plus tant que la détection est coupée.
 
-## 5. Limites
+## 6. Limites
 
-- Pas de relecture dans Home Assistant : ouvrez l'interface RustNVR (par
-  exemple une carte bouton avec une action `url`).
+- Pas de relecture dans les cartes Home Assistant : ouvrez l'interface
+  RustNVR, dans la barre latérale (voir plus haut) ou par une carte bouton
+  avec une action `url`.
 - Les noms des entités sont en français (Home Assistant ne les traduit pas).
 - Le mode d'enregistrement ne se change que pour les caméras ajoutées depuis
   l'interface (celles de `config.toml` restent comme le fichier le dit).

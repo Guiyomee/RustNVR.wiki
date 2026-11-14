@@ -20,7 +20,7 @@ avec des caméras fictives, sans rien installer.
 | [Enregistrement et stockage](FR-Stockage) | continu ou sur mouvement, NAS, S3, SFTP, rétention, exports, sauvegarde |
 | [Détection et IA](FR-Detection-et-IA) | zones, lignes de passage, reconnaissance d'objets |
 | [Notifications](FR-Notifications) | Discord, ntfy, Telegram, webhooks (n8n, Node-RED…) |
-| [Home Assistant](FR-Home-Assistant) | MQTT, entités, direct, automatisations |
+| [Home Assistant](FR-Home-Assistant) | MQTT, entités, direct, interface dans la barre latérale, automatisations |
 | [Comptes et sécurité](FR-Comptes-et-securite) | administrateurs, lecteurs, droits par caméra, HTTPS, proxy |
 | [Dépannage](FR-Depannage) | caméra hors ligne, H.265, NAS, journaux, limites connues |
 
@@ -48,7 +48,7 @@ fictional cameras, nothing to install.
 | [Recording and storage](EN-Storage) | continuous or on motion, NAS, S3, SFTP, retention, exports, backup |
 | [Detection and AI](EN-Detection-and-AI) | zones, crossing lines, object recognition |
 | [Notifications](EN-Notifications) | Discord, ntfy, Telegram, webhooks (n8n, Node-RED…) |
-| [Home Assistant](EN-Home-Assistant) | MQTT, entities, live view, automations |
+| [Home Assistant](EN-Home-Assistant) | MQTT, entities, live view, interface in the side panel, automations |
 | [Accounts and security](EN-Accounts-and-security) | administrators, viewers, rights per camera, HTTPS, proxy |
 | [Troubleshooting](EN-Troubleshooting) | camera offline, H.265, NAS, logs, known limits |
 
