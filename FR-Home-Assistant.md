@@ -111,9 +111,30 @@ mobile et à distance.
    l'adresse de RustNVR vue depuis Home Assistant, sans chemin, par exemple
    `http://192.168.1.10:8080` (ou `https://…` si RustNVR sert lui-même le
    HTTPS).
+   *Depuis l'app 1.1.0*, deux options de plus :
+   - `page` : la page ouverte par le panneau, `overview` (vue d'ensemble,
+     par défaut), `wall` (mur d'écrans), `events`, `images` ou `playback`.
+     Elle vaut pour tous les appareils ; laissée sur `overview`, chaque
+     navigateur suit sa propre page d'accueil (Paramètres → Général, après
+     la 2026.11.08) ;
+   - `users` (facultatif) : les comptes Home Assistant qui peuvent ouvrir
+     le panneau, administrateurs compris (voir ci-dessous).
 3. Démarrez l'app et cochez **« Afficher dans la barre latérale »**. Le
    panneau **RustNVR** ouvre l'interface ; si des comptes sont configurés,
    connectez-vous une fois (la session est gardée).
+
+**Qui voit le panneau** *(depuis l'app 1.1.0)* : tous les
+comptes Home Assistant, administrateurs ou non. Ce que chacun peut faire
+dépend de son compte RustNVR : donnez un compte **lecteur** à ceux qui
+doivent seulement regarder (voir [Comptes et sécurité](FR-Comptes-et-securite)).
+
+- Sans `users`, l'app n'ouvre l'interface que si RustNVR demande une
+  connexion. S'il n'a aucun compte, le panneau affiche une page qui
+  l'explique, sinon tout compte Home Assistant pourrait tout y modifier :
+  créez d'abord un compte administrateur en ouvrant RustNVR à son adresse.
+- Avec `users`, seuls ces comptes passent (le nom d'utilisateur, pas le nom
+  affiché), même si RustNVR n'a pas de comptes. Un compte refusé voit son
+  nom d'utilisateur sur la page de refus : recopiez-le dans `users`.
 
 Si des comptes sont configurés, déclarez Home Assistant comme proxy de
 confiance : les échecs de connexion bloquent alors la personne qui se trompe,

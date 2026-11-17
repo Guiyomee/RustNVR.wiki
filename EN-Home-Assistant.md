@@ -111,8 +111,28 @@ through Home Assistant, including from its mobile app and remotely.
    address of RustNVR as Home Assistant sees it, without a path, for example
    `http://192.168.1.10:8080` (or `https://…` if RustNVR serves HTTPS
    itself).
+   *Since app 1.1.0*, two more options:
+   - `page`: the page the panel opens on, `overview` (the default), `wall`
+     (video wall), `events`, `images` or `playback`. It applies to every
+     device; left on `overview`, each browser follows its own home page
+     (Settings → General, after 2026.11.08);
+   - `users` (optional): the Home Assistant users who may open the panel,
+     administrators included (see below).
 3. Start the app and tick **« Show in sidebar »**. The **RustNVR** panel opens
    the interface; if accounts are set up, sign in once (the session is kept).
+
+**Who sees the panel** *(since app 1.1.0)*: every Home Assistant
+user, administrator or not. What each one can do depends on their RustNVR
+account: give a **viewer** account to those who should only watch (see
+[Accounts and security](EN-Accounts-and-security)).
+
+- Without `users`, the app opens the interface only when RustNVR asks for a
+  login. With no accounts there, the panel shows a page explaining it,
+  otherwise any Home Assistant user could change everything: first create an
+  administrator account by opening RustNVR at its address.
+- With `users`, only those users get in (the user name, not the display
+  name), even when RustNVR has no accounts. A refused user sees their user
+  name on the refusal page: copy it into `users`.
 
 If accounts are set up, declare Home Assistant as a trusted proxy: failed
 logins then lock out the person who mistyped, not the whole of Home Assistant
