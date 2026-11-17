@@ -114,8 +114,7 @@ through Home Assistant, including from its mobile app and remotely.
    *Since app 1.1.0*, two more options:
    - `page`: the page the panel opens on, `overview` (the default), `wall`
      (video wall), `events`, `images` or `playback`. It applies to every
-     device; left on `overview`, each browser follows its own home page
-     (Settings → General, after 2026.11.08);
+     device;
    - `users` (optional): the Home Assistant users who may open the panel,
      administrators included (see below).
 3. Start the app and tick **« Show in sidebar »**. The **RustNVR** panel opens

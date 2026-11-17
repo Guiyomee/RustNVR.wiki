@@ -114,9 +114,7 @@ mobile et à distance.
    *Depuis l'app 1.1.0*, deux options de plus :
    - `page` : la page ouverte par le panneau, `overview` (vue d'ensemble,
      par défaut), `wall` (mur d'écrans), `events`, `images` ou `playback`.
-     Elle vaut pour tous les appareils ; laissée sur `overview`, chaque
-     navigateur suit sa propre page d'accueil (Paramètres → Général, après
-     la 2026.11.08) ;
+     Elle vaut pour tous les appareils ;
    - `users` (facultatif) : les comptes Home Assistant qui peuvent ouvrir
      le panneau, administrateurs compris (voir ci-dessous).
 3. Démarrez l'app et cochez **« Afficher dans la barre latérale »**. Le
