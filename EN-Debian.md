@@ -24,7 +24,7 @@ shown once, kept in `/etc/rustnvr/rustnvr.env`) and starts the service. At
 the end, it checks that the interface answers and otherwise shows the last
 lines of the log.
 
-Options: `--version v2026.11.08`, `--port 8081`, `--no-start`. A port below
+Options: `--version v2026.11.09`, `--port 8081`, `--no-start`. A port below
 1024 (80, 443) works too: the service has that one right
 (`CAP_NET_BIND_SERVICE`).
 

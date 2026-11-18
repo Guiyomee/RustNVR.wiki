@@ -24,7 +24,7 @@ et affiché une fois, gardé dans `/etc/rustnvr/rustnvr.env`) et démarre le
 service. À la fin, il vérifie que l'interface répond et affiche sinon les
 dernières lignes du journal.
 
-Options : `--version v2026.11.08`, `--port 8081`, `--no-start`. Un port sous
+Options : `--version v2026.11.09`, `--port 8081`, `--no-start`. Un port sous
 1024 (80, 443) marche aussi : le service a ce seul droit
 (`CAP_NET_BIND_SERVICE`).
 

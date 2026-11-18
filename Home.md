@@ -27,8 +27,10 @@ avec des caméras fictives, sans rien installer.
 Ce wiki est le guide de RustNVR. La référence technique (API, topics MQTT,
 mesures, développement) est dans le [dépôt](https://github.com/Guiyomee/RustNVR).
 
-Une question, une caméra qui ne marche pas, une idée : ouvrez une
-[issue](https://github.com/Guiyomee/RustNVR/issues), en français ou en anglais.
+Une question, une caméra qui ne marche pas, une idée : venez en parler sur le
+[Discord](https://discord.gg/6aDKTM6pXY) (salons « aide » et « idées »), ou ouvrez
+une [issue](https://github.com/Guiyomee/RustNVR/issues), en français ou en
+anglais.
 
 ---
 
@@ -56,5 +58,7 @@ This wiki is RustNVR's guide. The technical reference (API, MQTT topics,
 measurements, development) is in the [repository](https://github.com/Guiyomee/RustNVR).
 
 The interface itself is in English and French. A question, a camera that does
-not work, an idea: open an [issue](https://github.com/Guiyomee/RustNVR/issues),
+not work, an idea: come and talk about it on
+[Discord](https://discord.gg/6aDKTM6pXY) (« aide » and « idées » channels,
+English welcome), or open an [issue](https://github.com/Guiyomee/RustNVR/issues),
 in English or French.

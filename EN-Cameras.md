@@ -91,7 +91,20 @@ number of cameras per row stays specific to each device.
   bit rate, lost frames, reconnections.
 
 **Playback** (left menu) plays several cameras together, in sync, from ×1 to
-×8, and **Video wall** shows every camera full screen.
+×8, and **Video wall** shows every camera full screen. Tap a camera of the
+wall to show it alone, with its sound if any; tap it again, or go back, to
+return to the wall *(since 2026.11.09)*. The wall's ⚙ button picks the cameras
+shown, how many per row and whether the camera with motion is enlarged;
+*(since 2026.11.09)* an administrator sets them for every screen, the Home
+Assistant panel included. An address such as `/mur?cameras=garage,entree`
+keeps its own settings on one screen (a tablet bookmark).
+
+For a screen kept for the wall, **Settings → General → Home page** picks the
+page this browser opens at RustNVR's address: overview, video wall, events,
+pictures or playback *(since 2026.11.09)*. The choice is kept by the browser,
+like the theme; the « Overview » menu still leads to the overview. In Home
+Assistant, the RustNVR Proxy app has the same option for every device (see
+[Home Assistant](EN-Home-Assistant)).
 
 ## Browsers and H.265
 

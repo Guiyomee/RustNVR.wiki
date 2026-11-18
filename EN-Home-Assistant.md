@@ -38,6 +38,7 @@ are their identifiers. For a camera named « Jardin » (garden):
 | Vision nocturne (night vision) | `binary_sensor.jardin_vision_nocturne` | the camera films in infrared (black and white picture) *(since 2026.11.07)* |
 | Redémarrer la caméra (restart) | `button.jardin_redemarrer_la_camera` | cameras with an ONVIF port *(since 2026.11.07)* |
 | Caméra active | `switch.jardin_camera_active` | off: camera paused (no connection, no recording) until switched on again or RustNVR restarts *(since 2026.11.07)* |
+| Notifications | `switch.jardin_notifications` | off: no more notifications (webhooks) of its motion, objects and crossings; it still records, failures still go through (see [Notifications](EN-Notifications)) *(since 2026.11.09)* |
 | Personne (person) | `binary_sensor.jardin_personne` (with AI) | person recognized during the motion |
 | Dernier mouvement (last motion) | `camera.jardin_dernier_mouvement` | picture of the start of the last event |
 | Dernière personne (last person) | `camera.jardin_derniere_personne` (with AI) | picture of the recognized person, with its box |
@@ -114,7 +115,8 @@ through Home Assistant, including from its mobile app and remotely.
    *Since app 1.1.0*, two more options:
    - `page`: the page the panel opens on, `overview` (the default), `wall`
      (video wall), `events`, `images` or `playback`. It applies to every
-     device;
+     device; left on `overview`, each browser follows its own home page
+     (Settings → General, since 2026.11.09);
    - `users` (optional): the Home Assistant users who may open the panel,
      administrators included (see below).
 3. Start the app and tick **« Show in sidebar »**. The **RustNVR** panel opens

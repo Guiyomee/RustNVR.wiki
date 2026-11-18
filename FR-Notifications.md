@@ -38,6 +38,30 @@ Filtres : **Caméras** (aucune cochée : toutes) et **Objets** (aucun : tous
 les événements ; sinon seulement les objets reconnus cochés, sans les simples
 mouvements). « Joindre l'image » se coche ou se décoche par webhook.
 
+**Couper les notifications d'une caméra** *(depuis la 2026.11.09)* : dans la
+fiche de la caméra, onglet **Détection**, décochez « Envoyer les
+notifications de cette caméra ». Elle continue d'enregistrer et garde ses
+événements ; seules les notifications de ses mouvements, objets et passages
+s'arrêtent, les pannes passent toujours. Dans Home Assistant, c'est
+l'interrupteur **Notifications** de la caméra : une automatisation peut
+par exemple couper le garage quand quelqu'un est à la maison et le
+rallumer quand tout le monde est parti (`zone.home` compte les personnes
+présentes) :
+
+```yaml
+automation:
+  - alias: Garage, notifications seulement en mon absence
+    triggers:
+      - trigger: state
+        entity_id: zone.home
+    actions:
+      - action: >-
+          {{ 'switch.turn_off' if trigger.to_state.state | int(0) > 0
+             else 'switch.turn_on' }}
+        target:
+          entity_id: switch.garage_notifications
+```
+
 **Programmation** *(depuis la 2026.11.08)* : des plages (jours et heures)
 limitent l'envoi des détections (mouvement, objets, passages), par exemple
 seulement la nuit ou quand vous travaillez. Un événement suit l'heure à
@@ -129,7 +153,7 @@ RustNVR envoie un `POST` avec ce JSON :
              "score": 0.31, "zones": ["Allée"],
              "objects": [{ "label": "person", "score": 0.87, "bbox": [0.2, 0.3, 0.4, 0.9], "zone": "Allée" }] },
   "image": "data:image/jpeg;base64,…",
-  "rustnvr": "2026.11.08" }
+  "rustnvr": "2026.11.09" }
 ```
 
 `type` vaut `motion`, `objects`, `end` ou `test`. Les passages, le stockage,

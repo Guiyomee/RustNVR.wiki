@@ -37,6 +37,7 @@ Pour une caméra nommée « Jardin » :
 | Vision nocturne | `binary_sensor.jardin_vision_nocturne` | la caméra filme en infrarouge (image en noir et blanc) *(depuis la 2026.11.07)* |
 | Redémarrer la caméra | `button.jardin_redemarrer_la_camera` | caméras avec un port ONVIF *(depuis la 2026.11.07)* |
 | Caméra active | `switch.jardin_camera_active` | coupé : caméra en pause (ni connexion, ni enregistrement) jusqu'à ce qu'on le rallume ou au redémarrage de RustNVR *(depuis la 2026.11.07)* |
+| Notifications | `switch.jardin_notifications` | coupé : plus de notification (webhooks) de ses mouvements, objets et passages ; elle enregistre toujours, les pannes passent toujours (voir [Notifications](FR-Notifications)) *(depuis la 2026.11.09)* |
 | Personne | `binary_sensor.jardin_personne` (avec l'IA) | personne reconnue pendant le mouvement |
 | Dernier mouvement | `camera.jardin_dernier_mouvement` | image du début du dernier événement |
 | Dernière personne | `camera.jardin_derniere_personne` (avec l'IA) | image de la personne reconnue, avec son cadre |
@@ -114,7 +115,9 @@ mobile et à distance.
    *Depuis l'app 1.1.0*, deux options de plus :
    - `page` : la page ouverte par le panneau, `overview` (vue d'ensemble,
      par défaut), `wall` (mur d'écrans), `events`, `images` ou `playback`.
-     Elle vaut pour tous les appareils ;
+     Elle vaut pour tous les appareils ; laissée sur `overview`, chaque
+     navigateur suit sa propre page d'accueil (Paramètres → Général, depuis
+     la 2026.11.09) ;
    - `users` (facultatif) : les comptes Home Assistant qui peuvent ouvrir
      le panneau, administrateurs compris (voir ci-dessous).
 3. Démarrez l'app et cochez **« Afficher dans la barre latérale »**. Le

@@ -94,7 +94,21 @@ appareil.
 
 **Lecture** (menu de gauche) relit plusieurs caméras ensemble,
 synchronisées, de ×1 à ×8, et **Mur d'écrans** affiche toutes les caméras en
-plein écran.
+plein écran. Touchez une caméra du mur pour l'afficher seule, avec son son
+s'il y en a ; touchez-la encore, ou faites « retour », pour revenir au mur
+*(depuis la 2026.11.09)*. Le bouton ⚙ du mur choisit les caméras affichées, le
+nombre par ligne et l'agrandissement de la caméra en mouvement ; *(depuis la
+2026.11.09)* un administrateur les règle pour tous les écrans, le panneau
+Home Assistant compris. Une adresse comme `/mur?cameras=garage,entree` garde
+ses propres réglages sur un écran (favori d'une tablette).
+
+Pour un écran réservé au mur, **Paramètres → Général → Page d'accueil**
+choisit la page que ce navigateur ouvre à l'adresse de RustNVR : vue
+d'ensemble, mur d'écrans, événements, images ou lecture *(depuis la
+2026.11.09)*. Le choix est gardé par le navigateur, comme le thème ; le menu
+« Vue d'ensemble » y mène toujours. Dans Home Assistant, l'app RustNVR Proxy
+a la même option pour tous les appareils (voir
+[Home Assistant](FR-Home-Assistant)).
 
 ## Navigateurs et H.265
 

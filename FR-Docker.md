@@ -24,7 +24,7 @@ docker compose up -d
 docker compose logs -f
 ```
 
-Étiquettes : `latest` (dernière version du dépôt), `2026.11.08` (une version
+Étiquettes : `latest` (dernière version du dépôt), `2026.11.09` (une version
 publiée, qui ne change plus), `sha-…` (un commit précis).
 
 **Portainer** : Stacks → Add stack → « Web editor », collez `compose.yaml`

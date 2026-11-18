@@ -39,6 +39,28 @@ Filters: **Cameras** (none ticked: all) and **Objects** (none: every event;
 otherwise only the ticked recognized objects, without plain motion).
 « Attach the picture » is ticked or not per webhook.
 
+**Muting one camera's notifications** *(since 2026.11.09)*: in the camera's
+page, **Detection** tab, untick « Send the notifications of this camera ».
+It keeps recording and keeps its events; only the notifications of its
+motion, objects and crossings stop, failures still go through. In Home
+Assistant it is the camera's **Notifications** switch: an automation can for
+instance mute the garage while someone is home and switch it back on once
+everyone has left (`zone.home` counts the people at home):
+
+```yaml
+automation:
+  - alias: Garage, notifications only when away
+    triggers:
+      - trigger: state
+        entity_id: zone.home
+    actions:
+      - action: >-
+          {{ 'switch.turn_off' if trigger.to_state.state | int(0) > 0
+             else 'switch.turn_on' }}
+        target:
+          entity_id: switch.garage_notifications
+```
+
 **Schedule** *(since 2026.11.08)*: ranges (days and hours) limit the sending
 of detections (motion, objects, crossings), for example only at night or
 while you are at work. An event follows the time it starts at. Failures
@@ -129,7 +151,7 @@ RustNVR sends a `POST` with this JSON:
              "score": 0.31, "zones": ["Path"],
              "objects": [{ "label": "person", "score": 0.87, "bbox": [0.2, 0.3, 0.4, 0.9], "zone": "Path" }] },
   "image": "data:image/jpeg;base64,…",
-  "rustnvr": "2026.11.08" }
+  "rustnvr": "2026.11.09" }
 ```
 
 `type` is `motion`, `objects`, `end` or `test`. Crossings, storage, cameras
