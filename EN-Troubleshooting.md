@@ -64,7 +64,8 @@ pct exec <ctid> -- runuser -u rustnvr -- rustnvr reset-password -c /etc/rustnvr/
 ```
 
 A new password for `admin` is drawn at random and shown; `--user name` for
-another account.
+another account. The two-step login of the account is removed too *(since
+2026.11.10)*: useful if the phone is lost.
 
 ## Known limits
 

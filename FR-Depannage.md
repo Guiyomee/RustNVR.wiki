@@ -66,7 +66,8 @@ pct exec <ctid> -- runuser -u rustnvr -- rustnvr reset-password -c /etc/rustnvr/
 ```
 
 Un nouveau mot de passe pour `admin` est tiré au hasard et affiché ;
-`--user nom` pour un autre compte.
+`--user nom` pour un autre compte. La double authentification du compte est
+aussi retirée *(depuis la 2026.11.10)* : utile si le téléphone est perdu.
 
 ## Limites connues
 

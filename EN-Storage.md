@@ -74,15 +74,37 @@ use the bucket's lifecycle rules, or a clean-up on the server.
   (« parcel delivery »). It shows on the timeline and in the « Signets du
   jour » list (« Lire » button), on every device. It does not protect the
   video: combine it with « Protect » to keep it.
+- **Daily time-lapse** *(since 2026.11.10)*: tick « Daily time-lapse » in
+  the camera's Detection tab. Every night, RustNVR makes
+  a video of about 48 s of the day before (one picture per minute of
+  recording, privacy masks applied, 720p), at low priority and one camera at
+  a time. It is watched and downloaded in the camera's Recordings tab, where
+  « Make » makes one for another day. Stored in `.timelapse/` of the storage
+  destination, removed after 30 days. Needs FFmpeg. The list
+  shows how far it is (« Waiting », « Being made… 42 % »), then the
+  play and download buttons; a failure says why, with « Try again ».
+  The ■ button stops a time-lapse being made, the 🗑
+  button deletes a video already made.
 
 ## Backing up the configuration
 
 **Settings → Backup → Create a backup**: a `.rnvrbak` file encrypted with a
 **passphrase**, with the cameras and their passwords, the storage, MQTT, AI,
-webhooks, zones and lines. To restore (same page), RustNVR first shows a
+webhooks, zones and lines (and, since 2026.11.10, the wall and the journey
+arrows). To restore (same page), RustNVR first shows a
 preview, file by file; the restore takes effect at the next restart. Handy
 before reinstalling or moving to another machine (Docker → LXC for
 instance).
+
+**Automatic backup** *(since 2026.11.10)*, same page: RustNVR makes this
+backup by itself every day, every 3 days, every week (advised)… in the
+`.rustnvr-backups` folder of the chosen storage, and keeps only the last
+ones (4 by default). Choose the NAS, preferably: the backup then survives
+the loss of the server's disk. A NAS that is not mounted is never replaced
+by the local disk: the backup waits and the page says why. The passphrase
+is stored on the server (`backup.ui.toml`, next to `config.toml`); write it
+down elsewhere too, because without it the files cannot be read. To
+restore, take one of these files from the NAS and use « Restore a backup ».
 
 The videos are not in this backup: they are ordinary MP4 files, to copy as
 such.

@@ -32,6 +32,18 @@ vignette s'affiche au survol.
 Ombres, feuillage et pluie peuvent déclencher : baissez la sensibilité,
 dessinez des zones, ou ajoutez l'IA pour ne garder que ce qui compte.
 
+**Image figée ou masquée** *(depuis la 2026.11.10)* : pendant qu'elle
+tourne, la détection remarque aussi une image qui ne change plus du tout
+depuis 5 minutes (caméra bloquée qui envoie encore son flux) ou qui devient
+d'un coup uniforme pendant 1 minute (objectif couvert, caméra masquée,
+lumière éteinte). La caméra porte alors un badge rouge, et les
+[notifications](FR-Notifications) « Caméra hors ligne / rétablie » le
+signalent, puis son retour. La nuit qui tombe peu à peu et l'infrarouge qui
+s'allume ne comptent pas. Pour une pièce sombre où l'on éteint la lumière
+le soir, décochez « Signaler une image figée ou masquée » dans l'onglet
+Détection de la caméra. Hors des plages de sa programmation, rien n'est
+regardé.
+
 **Programmation** *(depuis la 2026.11.08)* : dans l'onglet Détection, des
 plages (jours et heures, par exemple « tous les jours de 22:00 à 06:00 » ou
 « samedi et dimanche, toute la journée ») limitent la détection de la
@@ -61,11 +73,57 @@ sur l'image (portail, porte, allée). Chaque passage est compté :
 Les compteurs s'affichent dans l'interface et dans Home Assistant (MQTT), et
 un passage peut déclencher une notification.
 
+## Trajets entre caméras *(depuis la 2026.11.10)*
+
+Quand quelqu'un passe devant plusieurs caméras (sonnette, puis entrée, puis
+salon), RustNVR peut regrouper ces événements en un seul **trajet**. Il faut
+l'IA (plus bas) : seuls les événements où un objet est reconnu comptent.
+
+**Paramètres → Trajets** : indiquez quelle caméra peut suivre quelle autre,
+une flèche à la fois. Par exemple :
+
+```
+Sonnette → Garage
+Sonnette → Entrée
+Garage   → Entrée
+Entrée   → Salon
+```
+
+Tout parcours qui suit les flèches est reconnu, entier ou en partie
+(Sonnette → Entrée → Salon, ou Garage → Entrée). Pour chaque flèche :
+
+- **Délai max** (30 s par défaut) : le temps le plus long entre la fin de
+  l'événement sur la première caméra et le début de celui sur la suivante.
+  Comptez large si l'on peut s'arrêter en chemin (poser des courses).
+- **Aussi dans l'autre sens** (coché par défaut) : pour quelqu'un qui part.
+
+Un trajet ne relie que la même sorte d'objet (une personne puis une
+personne). Si deux personnes passent en même temps et qu'on ne peut pas
+savoir qui est qui, RustNVR ne relie rien plutôt que de se tromper. Les
+caméras sont mises dans l'ordre où elles ont vu bouger, même quand l'IA
+reconnaît la personne plus tard sur l'une d'elles.
+
+Dans **Événements**, un trajet est une seule carte avec les images à la
+suite et le parcours (« Sonnette → Entrée → Salon ») ; un clic l'ouvre dans
+**Lecture**, ses caméras côte à côte, au moment où il commence. L'interface
+affiche une notification quand le trajet est terminé. Le bouton
+**Exporter** de la carte fait un seul MP4 du trajet : les caméras à la
+suite, avec un bandeau « caméra · heure » et leur son (pour le garder ou
+l'envoyer).
+
 ## Reconnaissance d'objets (IA, facultative)
 
 Désactivée par défaut, et aucun modèle n'est fourni. L'IA n'analyse **que les
-images des mouvements détectés** (5 au plus par événement), jamais le flux
-en continu : elle dit ce qui bouge (personne, voiture, chien…).
+images des mouvements détectés** (5 au début de chaque événement), jamais le
+flux en continu : elle dit ce qui bouge (personne, voiture, chien…).
+
+*(Depuis la 2026.11.10)* **Pendant un mouvement long**, l'IA continue de
+regarder : une image toutes les 30 s tant que le mouvement dure (au choix :
+30 s, 1 min ou plus du tout). La pluie dans l'infrarouge, le vent dans les
+arbres ou des phares peuvent faire durer un mouvement de longues minutes ;
+sans cela, quelqu'un qui passe pendant ce temps ne serait pas reconnu. Coût
+avec le modèle intégré : ≈ 4 % d'un cœur par caméra concernée, seulement
+pendant ces mouvements.
 
 **Paramètres → Intelligence artificielle**, deux fournisseurs :
 
@@ -82,6 +140,17 @@ Choisir un modèle intégré (un cœur de processeur de bureau) :
 | YOLOX-s | ≈ 410 ms | toutes les personnes, nuit comprise, sans fausse alerte : le meilleur compromis |
 | YOLOX-m | ≈ 830 ms | plus sûr de lui, le plus gros raisonnable sans carte graphique |
 
+*(Depuis la 2026.11.10)* Installé depuis l'archive (Debian, Proxmox),
+RustNVR calcule avec **ONNX Runtime**, livré avec lui : **2 à 4 fois plus
+vite** que les temps ci-dessus, avec les mêmes résultats (YOLOX-m ≈ 0,3 s
+sur un i5-6500, YOLOX-s ≈ 1,7 s sur un Raspberry Pi 4). Paramètres →
+Intelligence artificielle affiche « Calcul : CPU · ONNX Runtime ». L'image
+Docker garde pour l'instant l'ancien moteur (« CPU · tract »). ONNX Runtime
+répartit chaque image sur tous les cœurs du conteneur ou du LXC : plus il en
+a, plus c'est rapide (YOLOX-m : 0,8 s avec 2 cœurs, 0,3 s avec 4). Pour en laisser un libre, sur un Raspberry Pi par exemple,
+ajoutez `RUSTNVR_AI_THREADS=3` dans `/etc/rustnvr/rustnvr.env` puis
+redémarrez RustNVR.
+
 Réglages utiles :
 
 - **Confiance minimale** : 0,5 est un bon départ pour le modèle intégré ;
@@ -94,6 +163,25 @@ Réglages utiles :
 - **Objets par zone** : une personne ne compte que si ses pieds sont dans
   une zone où « Personne » est cochée ; quelqu'un sur le trottoir est ignoré.
 - **Analyser** : montre ce que l'IA voit sur une capture d'une caméra.
+
+**Photo pleine résolution de la caméra** *(depuis la 2026.11.10)* : par
+défaut, l'image d'un événement vient du sous-flux (souvent 640 px de large).
+Dans l'onglet Détection d'une caméra dont le port ONVIF est réglé, la case
+« Photo pleine résolution de la caméra (ONVIF) » la fait demander à la
+caméra elle-même, en pleine définition (masques appliqués) : vignette, IA,
+notifications et images gardées sont plus nettes. **Taille** : 1280 px
+(léger), 1920 px (conseillé) ou la taille d'origine de la caméra, plus
+lourde mais utile pour zoomer sur un visage ou une plaque ; l'IA n'y gagne
+rien, elle analyse en 640 px.
+Le bouton **Essayer** montre la photo, sa taille et le temps que met la
+caméra à la donner : à décider caméra par caméra. Toutes les caméras ne
+donnent pas leur pleine définition en ONVIF : une EZVIZ H8c, par exemple,
+ne donne que 768×432 pour un flux de 1920×1080 ; l'option n'apporte alors
+rien. Une sonnette Reolink PoE, elle, donne 1920×1440, mais les Reolink
+servent la photo par leur **port HTTP**, coupé par défaut : l'ouvrir dans
+l'application Reolink (Réseau → Avancé → Réglage des ports → HTTP). Si la caméra ne la donne
+pas en 3 s, ou la refuse, l'événement prend l'image habituelle et le
+journal dit pourquoi.
 
 **Garder les images analysées**, puis **Rejouer l'IA** : RustNVR garde chaque
 image analysée avec ce qu'il y a trouvé, et peut rejouer une journée avec

@@ -31,8 +31,9 @@ l'image jointe. Le bouton **Essayer** envoie un message d'essai tout de suite.
 | Fin de l'événement | durée et objets, sans image |
 | Passage de ligne | une ligne de passage franchie |
 | Stockage dégradé | un NAS non monté, en lecture seule ou qui ne répond plus ; puis rétabli |
-| Caméra hors ligne / rétablie | plus d'image depuis 1 minute, puis de nouveau en ligne |
+| Caméra hors ligne / rétablie | plus d'image depuis 1 minute, puis de nouveau en ligne ; *depuis la 2026.11.10*, aussi une image figée depuis 5 minutes ou masquée depuis 1 minute ([détection](FR-Detection-et-IA)) |
 | Erreur d'enregistrement | une caméra n'arrive plus à écrire (disque plein…), puis rétablie au segment suivant (*depuis la 2026.11.07*) |
+| IA en panne / rétablie | la reconnaissance d'objets a échoué 3 fois de suite (serveur d'IA arrêté, modèle illisible), puis remarche (*depuis la 2026.11.10*) |
 
 Filtres : **Caméras** (aucune cochée : toutes) et **Objets** (aucun : tous
 les événements ; sinon seulement les objets reconnus cochés, sans les simples
@@ -85,8 +86,9 @@ entre accolades sont remplacées :
 | Mouvement, objets, fin | `{objet}`, `{objets}`, `{zones}`, `{duree}` (fin) |
 | Passage de ligne | `{ligne}`, `{sens}`, `{compte}`, `{objet}` |
 | Stockage | `{stockage}`, `{etat}`, `{erreur}` |
-| Caméra | `{etat}` (« hors ligne », « rétablie »), `{erreur}`, `{duree}` |
+| Caméra | `{etat}` (« hors ligne », « figée », « masquée », « rétablie »), `{erreur}`, `{duree}` |
 | Enregistrement | `{etat}`, `{erreur}`, `{echecs}`, `{duree}` |
+| IA | `{etat}` (« en panne », « rétablie »), `{erreur}`, `{echecs}`, `{duree}` |
 
 Exemple : titre `{objet} devant {camera}`, texte `{heure} · {zones}`. Sur
 ntfy, chaque type d'appel peut avoir sa **priorité** (de 1, sans
@@ -105,6 +107,28 @@ second message avec quelques secondes de l'événement (de 2 s avant son début
 que l'enregistrement de ce moment soit fini. La vidéo est légère (H.264,
 480 lignes) et les masques de confidentialité y sont noircis. Il faut
 FFmpeg (déjà là avec Docker et l'archive).
+
+## Regrouper les trajets *(depuis la 2026.11.10)*
+
+Avec les trajets entre caméras (page Détection et IA), la case « Regrouper
+les trajets » d'une notification évite d'en recevoir une par caméra quand
+quelqu'un passe devant la sonnette, puis l'entrée, puis le salon :
+
+- la première caméra prévient tout de suite, comme d'habitude ;
+- les caméras suivantes du trajet se taisent ;
+- à la fin du trajet, un seul message le résume : « Trajet · Personne »,
+  « Sonnette → Entrée → Salon », l'heure, arrivée ou départ, la durée.
+
+Si « Envoyer aussi une courte vidéo » est cochée, ce message arrive avec la
+vidéo du trajet : les caméras à la suite, chacune au moment où elle voit la
+personne, avec un bandeau « caméra · heure » et le son des caméras qui en
+enregistrent (un silence pendant les autres). La vidéo de la première caméra
+seule n'est alors plus envoyée. Elle arrive environ une minute après la fin
+du trajet (le temps que les enregistrements soient finis).
+
+La case est décochée par défaut : chaque notification choisit. Elle sert
+aux notifications d'objets (« Objets reconnus ») ; une notification de
+simple mouvement peut encore arriver d'une caméra suivante.
 
 ## Discord
 
@@ -153,12 +177,13 @@ RustNVR envoie un `POST` avec ce JSON :
              "score": 0.31, "zones": ["Allée"],
              "objects": [{ "label": "person", "score": 0.87, "bbox": [0.2, 0.3, 0.4, 0.9], "zone": "Allée" }] },
   "image": "data:image/jpeg;base64,…",
-  "rustnvr": "2026.11.09" }
+  "rustnvr": "2026.11.10" }
 ```
 
 `type` vaut `motion`, `objects`, `end` ou `test`. Les passages, le stockage,
-les caméras et les erreurs d'enregistrement ont leurs propres corps
-(`"type": "crossing"`, `"storage"`, `"camera"`, `"recording"`), décrits dans
+les caméras, leur image, les erreurs d'enregistrement et l'IA ont leurs
+propres corps (`"type": "crossing"`, `"storage"`, `"camera"`, `"picture"`,
+`"recording"`, `"ai"`), décrits dans
 [API_CONTRACT.md](https://github.com/Guiyomee/RustNVR/blob/main/API_CONTRACT.md).
 
 ## Et avec Home Assistant ?

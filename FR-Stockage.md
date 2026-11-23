@@ -77,15 +77,39 @@ le serveur.
   lecture (« livraison colis »). Il apparaît sur la timeline et dans la liste
   « Signets du jour » (bouton « Lire »), sur tous les appareils. Il ne
   protège pas la vidéo : combinez avec « Protéger » pour la garder.
+- **Time-lapse quotidien** *(depuis la 2026.11.10)* : cochez « Time-lapse
+  quotidien » dans l'onglet Détection de la caméra. Chaque nuit, RustNVR fait
+  une vidéo d'environ 48 s de la veille (une image par minute
+  d'enregistrement, masques de confidentialité appliqués, 720p), à basse
+  priorité et une caméra à la fois. Elle se regarde et se télécharge dans
+  l'onglet Enregistrements de la caméra, où « Préparer » en fait une pour un
+  autre jour. Rangée dans `.timelapse/` du point de stockage, effacée au bout
+  de 30 jours. FFmpeg nécessaire. La liste montre
+  où il en est (« En attente », « En préparation… 42 % »), puis les boutons
+  lecture et téléchargement ; un échec dit pourquoi, avec « Réessayer ».
+  Le bouton ■ arrête un time-lapse en cours, le
+  bouton 🗑 supprime une vidéo déjà faite.
 
 ## Sauvegarder la configuration
 
 **Paramètres → Sauvegarde → Créer une sauvegarde** : un fichier `.rnvrbak`
 chiffré par une **phrase secrète**, avec les caméras et leurs mots de passe,
-le stockage, MQTT, l'IA, les webhooks, les zones et les lignes. Pour
+le stockage, MQTT, l'IA, les webhooks, les zones et les lignes (et, depuis
+la 2026.11.10, le mur et les flèches des trajets). Pour
 restaurer (même page), RustNVR montre d'abord un aperçu, fichier par
 fichier ; la restauration prend effet au redémarrage suivant. Pratique avant
 une réinstallation ou un changement de machine (Docker → LXC par exemple).
+
+**Sauvegarde automatique** *(depuis la 2026.11.10)*, même page : RustNVR
+fait lui-même cette sauvegarde chaque jour, tous les 3 jours, chaque semaine
+(conseillé)… dans le dossier `.rustnvr-backups` du stockage choisi, et n'en
+garde que les dernières (4 par défaut). Choisissez de préférence le NAS :
+la sauvegarde survit ainsi à la perte du disque du serveur. Un NAS non
+monté n'est jamais remplacé par le disque local : la sauvegarde attend et
+la page dit pourquoi. La phrase secrète est enregistrée sur le serveur
+(`backup.ui.toml`, à côté de `config.toml`) ; notez-la aussi ailleurs, car
+sans elle les fichiers sont illisibles. Pour restaurer, prenez un de ces
+fichiers sur le NAS et passez par « Restaurer une sauvegarde ».
 
 Les vidéos ne sont pas dans cette sauvegarde : ce sont des fichiers MP4
 ordinaires, à copier comme tels.

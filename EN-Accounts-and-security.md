@@ -16,7 +16,8 @@
 - Five failed attempts block an address for 15 minutes (20 for an account,
   from all addresses together).
 - Everyone changes their own password from their profile menu.
-- Scripts can use HTTP Basic authentication with an account.
+- Scripts can use HTTP Basic authentication with an account, or better an
+  API token (below).
 
 A viewer **has no Cameras or Storage page, nor the settings**: their Settings
 are only the appearance (theme, language) and their password, and the server
@@ -29,6 +30,37 @@ camera** button of their account → « Only the ticked ones ». The other
 cameras **do not exist** for them: no live view, recordings, events,
 pictures or exports. The change applies at once, without signing in again;
 a live view already open on a camera taken away closes within seconds.
+
+### Two-step login *(since 2026.11.10)*
+
+Besides the password, a 6-digit code given by an authenticator app on the
+phone (Google Authenticator, Aegis, 2FAS…). Each person turns it on for their
+own account: **Settings → Users → Turn the two-step login on**, scan the QR
+code, then type the first code the app shows.
+
+- **10 recovery codes** are then shown **only once**: keep them somewhere
+  safe. Each one replaces the app code once, if the phone is lost or changed.
+- When signing in, RustNVR asks for the code after the password.
+- An administrator can remove the two-step login of an account (button of
+  the account in Settings → Users), for someone who lost the phone and the
+  codes. If it is the only administrator, `reset-password` removes it too (see
+  [Troubleshooting](EN-Troubleshooting)).
+- With the two-step login, HTTP Basic with the password no longer works for
+  that account: scripts use a token (below).
+
+### API tokens *(since 2026.11.10)*
+
+For a script, a tablet or Home Assistant, without giving the password:
+**Settings → Users → API tokens**, a name (« Living room tablet »), then
+**Create**. The token (`rnvr_…`) is shown only once: copy it.
+
+- It is used with the header `Authorization: Bearer rnvr_…`, or as the
+  password of HTTP Basic, with the account's name.
+- **Read only** (ticked by default): it watches, without being able to change
+  anything, even on an administrator account.
+- A token can neither manage accounts, nor change a password, nor create
+  other tokens.
+- The list shows the last use of each token; **Revoke** cuts it at once.
 
 ### Account activity *(since 2026.11.07)*
 

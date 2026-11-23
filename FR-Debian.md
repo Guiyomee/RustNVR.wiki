@@ -24,12 +24,20 @@ et affiché une fois, gardé dans `/etc/rustnvr/rustnvr.env`) et démarre le
 service. À la fin, il vérifie que l'interface répond et affiche sinon les
 dernières lignes du journal.
 
-Options : `--version v2026.11.09`, `--port 8081`, `--no-start`. Un port sous
+Options : `--version v2026.11.10`, `--port 8081`, `--no-start`. Un port sous
 1024 (80, 443) marche aussi : le service a ce seul droit
 (`CAP_NET_BIND_SERVICE`).
 
 **Mettre à jour** : `sudo rustnvr-update`. Seuls le programme et l'interface
-sont remplacés.
+sont remplacés. Depuis l'interface aussi *(depuis la 2026.11.10)* : **À propos → Mises à
+jour → Mettre à jour vers …** (administrateurs). Un service séparé, en root,
+télécharge la version sur le dépôt choisi à l'installation, vérifie son
+empreinte, l'installe et redémarre RustNVR (une minute environ) ; la page se
+recharge toute seule. Ce service est installé par une mise à jour à la main
+faite avec le `rustnvr-update` de la 2026.11.10 ou plus récent. Si le bouton
+n'apparaît pas (mise à jour faite depuis une version plus ancienne),
+réinstallez une fois la version en place, comme À propos l'indique :
+`sudo rustnvr-update --version v<version installée>`.
 
 ## Installation à la main, depuis le code
 
@@ -166,10 +174,11 @@ sont des MP4 ordinaires.
 ## Désinstaller
 
 ```sh
-sudo systemctl disable --now rustnvr
-sudo rm /etc/systemd/system/rustnvr.service && sudo systemctl daemon-reload
+sudo systemctl disable --now rustnvr rustnvr-update.path
+sudo rm -f /etc/systemd/system/rustnvr.service /etc/systemd/system/rustnvr-update.*
+sudo systemctl daemon-reload
 sudo rm -rf /usr/local/bin/rustnvr /usr/local/bin/rustnvr-update /usr/local/share/rustnvr
 sudo rm -f /usr/bin/rustnvr /usr/bin/rustnvr-update
-sudo rm -rf /etc/rustnvr /var/lib/rustnvr     # supprime aussi les enregistrements
+sudo rm -rf /etc/rustnvr /var/lib/rustnvr /var/lib/rustnvr-update   # supprime aussi les enregistrements
 sudo userdel rustnvr
 ```

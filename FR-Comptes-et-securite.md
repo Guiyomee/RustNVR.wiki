@@ -16,7 +16,8 @@
 - Cinq essais manqués bloquent une adresse 15 minutes (20 pour un compte,
   toutes adresses confondues).
 - Chacun change son mot de passe depuis le menu de son profil.
-- Les scripts peuvent utiliser l'authentification HTTP Basic d'un compte.
+- Les scripts peuvent utiliser l'authentification HTTP Basic d'un compte, ou
+  mieux un jeton d'API (ci-dessous).
 
 Un lecteur **n'a ni les pages Caméras et Stockage, ni les réglages** : ses
 Paramètres se limitent à l'apparence (thème, langue) et à son mot de passe,
@@ -31,6 +32,40 @@ Les autres caméras **n'existent pas** pour lui : ni direct, ni
 enregistrements, ni événements, ni images, ni exports. Le changement
 s'applique tout de suite, sans reconnexion ; un direct déjà ouvert sur une
 caméra retirée se ferme en quelques secondes.
+
+### Double authentification *(depuis la 2026.11.10)*
+
+En plus du mot de passe, un code à 6 chiffres donné par une application
+d'authentification sur le téléphone (Google Authenticator, Aegis, 2FAS…).
+Chacun l'active pour son propre compte : **Paramètres → Utilisateurs →
+Activer la double authentification**, scanner le QR code, puis taper le premier
+code affiché par l'application.
+
+- **10 codes de secours** s'affichent alors **une seule fois** : gardez-les en
+  lieu sûr. Chacun remplace une fois le code de l'application, si le
+  téléphone est perdu ou changé.
+- À la connexion, RustNVR demande le code après le mot de passe.
+- Un administrateur peut retirer la double authentification d'un compte
+  (bouton du compte dans Paramètres → Utilisateurs), pour quelqu'un qui a
+  perdu son téléphone et ses codes. Si c'est le seul administrateur,
+  `reset-password` la retire aussi (voir [Dépannage](FR-Depannage)).
+- Avec la double authentification, HTTP Basic avec le mot de passe ne marche
+  plus pour ce compte : les scripts passent par un jeton (ci-dessous).
+
+### Jetons d'API *(depuis la 2026.11.10)*
+
+Pour un script, une tablette ou Home Assistant, sans donner son mot de passe :
+**Paramètres → Utilisateurs → Jetons d'API**, un nom (« Tablette du salon »),
+puis **Créer**. Le jeton (`rnvr_…`) ne s'affiche qu'une fois : copiez-le.
+
+- Il s'utilise avec l'en-tête `Authorization: Bearer rnvr_…`, ou comme mot
+  de passe en HTTP Basic, avec le nom du compte.
+- **Lecture seule** (coché par défaut) : il regarde, sans rien pouvoir
+  modifier, même sur un compte administrateur.
+- Un jeton ne peut ni gérer les comptes, ni changer de mot de passe, ni créer
+  d'autres jetons.
+- La liste montre la dernière utilisation de chaque jeton ; **Révoquer** le
+  coupe tout de suite.
 
 ### Activité des comptes *(depuis la 2026.11.07)*
 

@@ -32,8 +32,9 @@ To tick for each webhook:
 | End of the event | length and objects, no picture |
 | Line crossing | a crossing line was crossed |
 | Storage degraded | a NAS not mounted, read-only or not answering; then back |
-| Camera offline / back | no picture for 1 minute, then online again |
+| Camera offline / back | no picture for 1 minute, then online again; *since 2026.11.10*, also a picture frozen for 5 minutes or covered for 1 minute ([detection](EN-Detection-and-AI)) |
 | Recording error | a camera can no longer write (disk full…), then back at the next segment (*since 2026.11.07*) |
+| AI failing / back | object recognition failed 3 times in a row (AI server stopped, unreadable model), then works again (*since 2026.11.10*) |
 
 Filters: **Cameras** (none ticked: all) and **Objects** (none: every event;
 otherwise only the ticked recognized objects, without plain motion).
@@ -83,8 +84,9 @@ replaced (their names are French):
 | Motion, objects, end | `{objet}` (object), `{objets}` (objects), `{zones}`, `{duree}` (length, at the end) |
 | Line crossing | `{ligne}` (line), `{sens}` (direction), `{compte}` (count), `{objet}` |
 | Storage | `{stockage}` (destination), `{etat}` (state), `{erreur}` (error) |
-| Camera | `{etat}` (« hors ligne », « rétablie »), `{erreur}`, `{duree}` |
+| Camera | `{etat}` (« hors ligne », « figée », « masquée », « rétablie »), `{erreur}`, `{duree}` |
 | Recording | `{etat}`, `{erreur}`, `{echecs}` (failures), `{duree}` |
+| AI | `{etat}` (« en panne », « rétablie »), `{erreur}`, `{echecs}`, `{duree}` |
 
 Example: title `{objet} at {camera}`, text `{heure} · {zones}`. On ntfy each
 kind of call can have its own **priority** (from 1, no notification, to 5,
@@ -103,6 +105,29 @@ most). It arrives about a minute after the picture: RustNVR waits for the
 recording of that moment to be finished. The video is light (H.264, 480
 lines) and privacy masks are blacked out in it. It needs FFmpeg (already
 there with Docker and the archive).
+
+## Group the journeys *(since 2026.11.10)*
+
+With journeys between cameras (Detection and AI page), the « Group the
+journeys » box of a notification avoids getting one per camera when someone
+walks past the doorbell, then the entrance, then the living room:
+
+- the first camera alerts at once, as usual;
+- the next cameras of the journey stay silent;
+- at the end of the journey, one message sums it up: « Journey · Person »,
+  « Doorbell → Entrance → Living room », the time, arrival or departure, the
+  duration.
+
+When « Also send a short video » is ticked, that message comes with the
+video of the journey: the cameras one after the other, each at the moment
+it sees the person, with a « camera · time » banner and the sound of the
+cameras that record some (silence during the others). The video of the first
+camera alone is then no longer sent. It arrives about a minute after the end
+of the journey (once the recordings are finished).
+
+The box is unticked by default: each notification chooses. It is meant for
+object notifications (« Recognized objects »); a plain motion notification
+may still come from a next camera.
 
 ## Discord
 
@@ -151,12 +176,13 @@ RustNVR sends a `POST` with this JSON:
              "score": 0.31, "zones": ["Path"],
              "objects": [{ "label": "person", "score": 0.87, "bbox": [0.2, 0.3, 0.4, 0.9], "zone": "Path" }] },
   "image": "data:image/jpeg;base64,…",
-  "rustnvr": "2026.11.09" }
+  "rustnvr": "2026.11.10" }
 ```
 
-`type` is `motion`, `objects`, `end` or `test`. Crossings, storage, cameras
-and recording errors have their own bodies (`"type": "crossing"`,
-`"storage"`, `"camera"`, `"recording"`), described in
+`type` is `motion`, `objects`, `end` or `test`. Crossings, storage, cameras,
+their picture, recording errors and the AI have their own bodies (`"type":
+"crossing"`, `"storage"`, `"camera"`, `"picture"`, `"recording"`, `"ai"`),
+described in
 [API_CONTRACT.md](https://github.com/Guiyomee/RustNVR/blob/main/API_CONTRACT.md)
 (in French).
 

@@ -24,12 +24,19 @@ shown once, kept in `/etc/rustnvr/rustnvr.env`) and starts the service. At
 the end, it checks that the interface answers and otherwise shows the last
 lines of the log.
 
-Options: `--version v2026.11.09`, `--port 8081`, `--no-start`. A port below
+Options: `--version v2026.11.10`, `--port 8081`, `--no-start`. A port below
 1024 (80, 443) works too: the service has that one right
 (`CAP_NET_BIND_SERVICE`).
 
 **Update**: `sudo rustnvr-update`. Only the program and the interface are
-replaced.
+replaced. From the interface too *(since 2026.11.10)*: **About → Updates → Update to
+…** (administrators). A separate service, as root, downloads the version from
+the repository chosen at installation, checks its fingerprint, installs it and
+restarts RustNVR (about a minute); the page reloads by itself. That service is
+installed by an update by hand made with the `rustnvr-update` of 2026.11.10 or
+later. If the button does not show (update made from an older version),
+reinstall the current version once, as « About » says:
+`sudo rustnvr-update --version v<installed version>`.
 
 ## Manual install, from the code
 
@@ -165,10 +172,11 @@ configuration. The videos are ordinary MP4 files.
 ## Uninstalling
 
 ```sh
-sudo systemctl disable --now rustnvr
-sudo rm /etc/systemd/system/rustnvr.service && sudo systemctl daemon-reload
+sudo systemctl disable --now rustnvr rustnvr-update.path
+sudo rm -f /etc/systemd/system/rustnvr.service /etc/systemd/system/rustnvr-update.*
+sudo systemctl daemon-reload
 sudo rm -rf /usr/local/bin/rustnvr /usr/local/bin/rustnvr-update /usr/local/share/rustnvr
 sudo rm -f /usr/bin/rustnvr /usr/bin/rustnvr-update
-sudo rm -rf /etc/rustnvr /var/lib/rustnvr     # also deletes the recordings
+sudo rm -rf /etc/rustnvr /var/lib/rustnvr /var/lib/rustnvr-update   # also deletes the recordings
 sudo userdel rustnvr
 ```

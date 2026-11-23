@@ -76,7 +76,14 @@ the process list during the installation. The menu asks for them without
 showing them; without the menu, prefer the environment:
 `RUSTNVR_ROOT_PASSWORD`, `RUSTNVR_WEB_PASSWORD`, `RUSTNVR_SMB_PASSWORD`.
 
-**Updating**, from the host: `pct exec <ctid> -- /usr/local/bin/rustnvr-update`.
+**Updating**, from the host: `pct exec <ctid> -- /usr/local/bin/rustnvr-update`. From the interface too *(since 2026.11.10)*: **About → Updates → Update to
+…** (administrators). A separate service, as root, downloads the version from
+the repository chosen at installation, checks its fingerprint, installs it and
+restarts RustNVR (about a minute); the page reloads by itself. That service is
+installed by an update by hand made with the `rustnvr-update` of 2026.11.10 or
+later. If the button does not show (update made from an older version),
+reinstall the current version once, from the host:
+`pct exec <ctid> -- /usr/local/bin/rustnvr-update --version v<installed version>`.
 
 ## Where recordings go
 

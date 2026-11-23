@@ -77,7 +77,15 @@ et se voient dans la liste des processus pendant l'installation. Le menu les
 demande sans les afficher ; sans menu, préférez l'environnement :
 `RUSTNVR_ROOT_PASSWORD`, `RUSTNVR_WEB_PASSWORD`, `RUSTNVR_SMB_PASSWORD`.
 
-**Mettre à jour**, depuis l'hôte : `pct exec <ctid> -- /usr/local/bin/rustnvr-update`.
+**Mettre à jour**, depuis l'hôte : `pct exec <ctid> -- /usr/local/bin/rustnvr-update`. Depuis l'interface aussi *(depuis la 2026.11.10)* : **À propos → Mises à
+jour → Mettre à jour vers …** (administrateurs). Un service séparé, en root,
+télécharge la version sur le dépôt choisi à l'installation, vérifie son
+empreinte, l'installe et redémarre RustNVR (une minute environ) ; la page se
+recharge toute seule. Ce service est installé par une mise à jour à la main
+faite avec le `rustnvr-update` de la 2026.11.10 ou plus récent. Si le bouton
+n'apparaît pas (mise à jour faite depuis une version plus ancienne),
+réinstallez une fois la version en place, depuis l'hôte :
+`pct exec <ctid> -- /usr/local/bin/rustnvr-update --version v<version installée>`.
 
 ## Où vont les enregistrements
 
