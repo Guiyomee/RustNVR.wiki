@@ -34,8 +34,9 @@ or add AI to keep only what matters.
 
 **Frozen or covered picture** *(since 2026.11.10)*: while it runs, detection
 also notices a picture that no longer changes at all for 5 minutes (a stuck
-camera still sending its stream) or that turns uniform at once for 1 minute
-(lens covered, camera masked, light switched off). The camera then shows a
+camera still sending its stream) or that turns uniform or blurred at once
+for 1 minute (lens covered, a hand in front of the camera — recognized after
+2026.11.10 —, light switched off). The camera then shows a
 red badge, and the « Camera offline / back » [notifications](EN-Notifications)
 report it, then its return. Night falling slowly and the infrared switching
 on do not count. For a dark room whose light is switched off in the
@@ -175,7 +176,31 @@ takes the usual picture and the log says why.
 **Keep the analysed pictures**, then **Replay the AI**: RustNVR keeps each
 analysed picture with what it found there, and can replay a day with other
 settings (« Before: nothing · Now: Person 78 % »). It is the right way to
-pick a model or a threshold on your own pictures.
+pick a model or a threshold on your own pictures. One picture is deleted
+from the **Pictures** page *(since 2026.11.11)*, a whole day from « Replay
+the AI ».
+
+### Read license plates *(since 2026.11.11)*
+
+Settings → **Artificial intelligence** → tick **Read license plates**, then
+download the two small models offered (13 MB in all, MIT licence) and
+save. It works with the built-in AI as with CodeProject.AI.
+
+When a car, truck, bus or motorcycle is recognized, RustNVR takes a picture
+of the **main stream** and reads the plate. It shows in the event (« Car
+92 % · AB-123-CD »), goes to MQTT and the notifications (variable
+`{plaque}`), and can be searched in **Events** → **Plate** (a part is
+enough: `AB-12`).
+
+The plate must be at least **60 pixels wide** in the picture: a camera
+filming the entrance or the driveway close enough. A plate is kept only when
+every character is read with high confidence: better nothing than a wrong
+plate. Plates stay on your server, and go away with the events.
+
+**Known plates**: under « Read license plates », « Add a plate » links a
+plate to a name (« Paul's car »). When it is read, the name shows with it:
+« AB-123-CD (Paul) » in the event, in the notifications (`{plaque}`) and in
+MQTT (`plate_owner`).
 
 When the provider does not answer, the event is recorded anyway, without
 objects. Details, measurements and graphics cards (in French):

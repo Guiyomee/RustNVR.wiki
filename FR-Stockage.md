@@ -64,10 +64,15 @@ Appliquée toutes les 10 minutes. S3 et SFTP n'ont pas de rétention côté
 distant : utilisez les règles de cycle de vie du bucket, ou un nettoyage sur
 le serveur.
 
-## Relire, exporter, protéger, noter
+## Relire, exporter, protéger, noter, supprimer
 
 - **Lecture** : timeline par jour, plusieurs caméras synchronisées, vitesses
-  ×1 à ×8, segments enchaînés sans pause.
+  ×1 à ×8, segments enchaînés sans pause. *(depuis la 2026.11.11)* À droite des
+  vidéos, « Dans cette période » liste les événements de la partie de
+  timeline affichée : un clic fait sauter toutes les caméras à cet instant,
+  5 s avant ; « Événement suivant » et ‹ passent d'un événement à l'autre.
+  Zoom de la timeline : 24 h, 6 h, 1 h ou 10 min. Sur téléphone, les vidéos
+  sont sur deux colonnes et la liste passe dessous.
 - **Exporter** : un seul MP4 de la période choisie, copié tel quel ou
   converti en H.264 pour un lecteur sans H.265 (FFmpeg nécessaire).
 - **Protéger** : la période choisie échappe à la rétention et à la réserve
@@ -77,6 +82,16 @@ le serveur.
   lecture (« livraison colis »). Il apparaît sur la timeline et dans la liste
   « Signets du jour » (bouton « Lire »), sur tous les appareils. Il ne
   protège pas la vidéo : combinez avec « Protéger » pour la garder.
+- **Vidéos** *(depuis la 2026.11.11)* : les enregistrements d'une caméra,
+  jour par jour, en vignettes (durée, taille, nombre d'événements, cadenas
+  si la période est protégée). Cliquez pour regarder la vidéo en grand
+  (← → pour passer aux autres) ou l'ouvrir dans Lecture.
+- **Supprimer** *(depuis la 2026.11.11, administrateurs)* : la corbeille
+  d'une vignette, au survol, dans **Vidéos** (un enregistrement),
+  **Événements** (l'événement et son image, la vidéo reste) et **Images**,
+  ou « Supprimer » (touche Suppr) dans la vidéo ou l'image ouverte. Une
+  confirmation est demandée ; une période protégée ne se supprime pas
+  (retirez d'abord sa protection), un événement en cours non plus.
 - **Time-lapse quotidien** *(depuis la 2026.11.10)* : cochez « Time-lapse
   quotidien » dans l'onglet Détection de la caméra. Chaque nuit, RustNVR fait
   une vidéo d'environ 48 s de la veille (une image par minute

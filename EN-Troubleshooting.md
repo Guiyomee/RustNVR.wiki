@@ -79,4 +79,5 @@ another account. The two-step login of the account is removed too *(since
 
 Up-to-date list: [README](https://github.com/Guiyomee/RustNVR#known-limits).
 Still stuck? Open an [issue](https://github.com/Guiyomee/RustNVR/issues)
+or a thread in the « aide » channel of the [Discord](https://discord.gg/6aDKTM6pXY),
 with the log lines (they contain no password).

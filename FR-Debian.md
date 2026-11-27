@@ -3,9 +3,17 @@
 [English](EN-Debian) · [Installation](FR-Installation)
 
 RustNVR comme service systemd sur une machine Linux x86-64 (mini-PC, serveur
-domestique). Vérifié de l'installation à la désinstallation sur Ubuntu 26.04 ;
+domestique) ou, depuis la 2026.11.11, ARM 64 bits (Raspberry Pi 4 et 5 sous
+Raspberry Pi OS 64 bits). Vérifié de l'installation à la désinstallation sur
+Ubuntu 26.04, et en mise à jour sur un Raspberry Pi 4 (Raspberry Pi OS 13) ;
 l'archive est compilée sur Debian 12 et marche sur Debian 12 et 13 (et les
-distributions aussi récentes).
+distributions aussi récentes). `install.sh` prend tout seul l'archive de la
+machine (`linux-x86_64` ou `linux-aarch64`).
+
+Sur Raspberry Pi : mettez les enregistrements sur un disque USB ou un NAS
+plutôt que sur la carte SD (Paramètres → Stockage), et choisissez un petit
+modèle de reconnaissance d'objets (YOLOX-nano ou YOLOX-s) : les gros prennent
+plusieurs secondes par image.
 
 ## Installation rapide (archive précompilée)
 
@@ -24,7 +32,7 @@ et affiché une fois, gardé dans `/etc/rustnvr/rustnvr.env`) et démarre le
 service. À la fin, il vérifie que l'interface répond et affiche sinon les
 dernières lignes du journal.
 
-Options : `--version v2026.11.10`, `--port 8081`, `--no-start`. Un port sous
+Options : `--version v2026.11.11`, `--port 8081`, `--no-start`. Un port sous
 1024 (80, 443) marche aussi : le service a ce seul droit
 (`CAP_NET_BIND_SERVICE`).
 

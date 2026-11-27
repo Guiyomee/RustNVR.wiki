@@ -61,10 +61,15 @@ Per storage destination and, if needed, per camera:
 Applied every 10 minutes. S3 and SFTP have no retention on the remote side:
 use the bucket's lifecycle rules, or a clean-up on the server.
 
-## Play back, export, protect
+## Play back, export, protect, delete
 
 - **Playback**: a timeline per day, several cameras in sync, speeds ×1 to
-  ×8, segments played one after the other without a pause.
+  ×8, segments played one after the other without a pause. *(since 2026.11.11)* Next to
+  the videos, « Dans cette période » lists the events of the part of the
+  timeline shown: a click makes every camera jump to that moment, 5 s
+  before; « Événement suivant » and ‹ go from one event to the next.
+  Timeline zoom: 24 h, 6 h, 1 h or 10 min. On a phone, the videos are in two
+  columns and the list goes under them.
 - **Export**: one MP4 of the chosen period, copied as is or converted to
   H.264 for a player without H.265 (needs FFmpeg).
 - **Protect**: the chosen period escapes the retention and the free-space
@@ -74,6 +79,15 @@ use the bucket's lifecycle rules, or a clean-up on the server.
   (« parcel delivery »). It shows on the timeline and in the « Signets du
   jour » list (« Lire » button), on every device. It does not protect the
   video: combine it with « Protect » to keep it.
+- **Videos** *(since 2026.11.11)*: the recordings of a camera, day by day,
+  as pictures (length, size, number of events, a lock when the period is
+  protected). Click to watch the video large (← → to go to the others) or
+  open it in Playback.
+- **Delete** *(since 2026.11.11, administrators)*: the trash of a picture,
+  on hover, in **Videos** (a recording), **Events** (the event and its
+  picture, the video stays) and **Pictures**, or « Delete » (Delete key) in
+  the opened video or picture. A confirmation is asked; a protected period
+  cannot be deleted (remove its protection first), nor an ongoing event.
 - **Daily time-lapse** *(since 2026.11.10)*: tick « Daily time-lapse » in
   the camera's Detection tab. Every night, RustNVR makes
   a video of about 48 s of the day before (one picture per minute of

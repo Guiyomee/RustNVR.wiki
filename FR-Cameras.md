@@ -110,6 +110,16 @@ d'ensemble, mur d'écrans, événements, images ou lecture *(depuis la
 a la même option pour tous les appareils (voir
 [Home Assistant](FR-Home-Assistant)).
 
+## Sur téléphone *(depuis la 2026.11.11)*
+
+Sur un téléphone, le menu est une barre en bas de l'écran : **Accueil**,
+**Événements**, **Lecture**, et **Plus** pour toutes les autres pages.
+L'accueil montre une caméra en grand, en direct, et les autres en petites
+images sous elle (une nouvelle image toutes les 15 secondes) : touchez-en
+une pour l'afficher en grand. Sans choix de votre part, la caméra en grand
+est la première où il y a du mouvement. Viennent ensuite les événements
+du jour et le stockage.
+
 ## Navigateurs et H.265
 
 Beaucoup de navigateurs ne décodent pas le H.265. RustNVR convertit alors le

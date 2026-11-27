@@ -81,4 +81,5 @@ aussi retirée *(depuis la 2026.11.10)* : utile si le téléphone est perdu.
 
 Liste à jour : [README](https://github.com/Guiyomee/RustNVR#known-limits).
 Toujours bloqué ? Ouvrez une [issue](https://github.com/Guiyomee/RustNVR/issues)
+ou un fil dans le salon « aide » du [Discord](https://discord.gg/6aDKTM6pXY),
 avec les lignes du journal (elles ne contiennent aucun mot de passe).

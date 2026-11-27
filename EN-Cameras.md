@@ -106,6 +106,15 @@ like the theme; the « Overview » menu still leads to the overview. In Home
 Assistant, the RustNVR Proxy app has the same option for every device (see
 [Home Assistant](EN-Home-Assistant)).
 
+## On a phone *(since 2026.11.11)*
+
+On a phone, the menu is a bar at the bottom of the screen: **Home**,
+**Events**, **Playback**, and **More** for every other page. Home shows
+one camera large, live, and the others as small pictures under it (a new
+picture every 15 seconds): touch one to show it large. Until you choose,
+the large camera is the first one with motion. Then come the day's
+events and the storage.
+
 ## Browsers and H.265
 
 Many browsers do not decode H.265. RustNVR then converts the live view and

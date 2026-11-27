@@ -81,7 +81,7 @@ replaced (their names are French):
 | For | Variables |
 |---|---|
 | All | `{camera}`, `{heure}` (time), `{date}` |
-| Motion, objects, end | `{objet}` (object), `{objets}` (objects), `{zones}`, `{duree}` (length, at the end) |
+| Motion, objects, end | `{objet}` (object), `{objets}` (objects), `{plaque}` (plates read, since 2026.11.11), `{zones}`, `{duree}` (length, at the end) |
 | Line crossing | `{ligne}` (line), `{sens}` (direction), `{compte}` (count), `{objet}` |
 | Storage | `{stockage}` (destination), `{etat}` (state), `{erreur}` (error) |
 | Camera | `{etat}` (« hors ligne », « figée », « masquée », « rétablie »), `{erreur}`, `{duree}` |
@@ -176,7 +176,7 @@ RustNVR sends a `POST` with this JSON:
              "score": 0.31, "zones": ["Path"],
              "objects": [{ "label": "person", "score": 0.87, "bbox": [0.2, 0.3, 0.4, 0.9], "zone": "Path" }] },
   "image": "data:image/jpeg;base64,…",
-  "rustnvr": "2026.11.10" }
+  "rustnvr": "2026.11.11" }
 ```
 
 `type` is `motion`, `objects`, `end` or `test`. Crossings, storage, cameras,

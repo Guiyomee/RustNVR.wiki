@@ -83,7 +83,7 @@ entre accolades sont remplacées :
 | Pour | Variables |
 |---|---|
 | Tous | `{camera}`, `{heure}`, `{date}` |
-| Mouvement, objets, fin | `{objet}`, `{objets}`, `{zones}`, `{duree}` (fin) |
+| Mouvement, objets, fin | `{objet}`, `{objets}`, `{plaque}` (plaques lues, depuis la 2026.11.11), `{zones}`, `{duree}` (fin) |
 | Passage de ligne | `{ligne}`, `{sens}`, `{compte}`, `{objet}` |
 | Stockage | `{stockage}`, `{etat}`, `{erreur}` |
 | Caméra | `{etat}` (« hors ligne », « figée », « masquée », « rétablie »), `{erreur}`, `{duree}` |
@@ -177,7 +177,7 @@ RustNVR envoie un `POST` avec ce JSON :
              "score": 0.31, "zones": ["Allée"],
              "objects": [{ "label": "person", "score": 0.87, "bbox": [0.2, 0.3, 0.4, 0.9], "zone": "Allée" }] },
   "image": "data:image/jpeg;base64,…",
-  "rustnvr": "2026.11.10" }
+  "rustnvr": "2026.11.11" }
 ```
 
 `type` vaut `motion`, `objects`, `end` ou `test`. Les passages, le stockage,

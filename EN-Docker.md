@@ -8,7 +8,8 @@ under an unprivileged account (uid 1000).
 
 Two ways to get it:
 
-- **published image** `ghcr.io/guiyomee/rustnvr` (Linux x86-64), built by
+- **published image** `ghcr.io/guiyomee/rustnvr` (Linux x86-64 and, since
+  2026.11.11, ARM 64-bit: Docker takes the one of the machine), built by
   GitHub on each update of the repository: nothing to build;
 - **built on your machine** from the code (`build: .`), for instance for a
   modified version.
@@ -24,7 +25,7 @@ docker compose up -d
 docker compose logs -f
 ```
 
-Tags: `latest` (latest version of the repository), `2026.11.10` (a released
+Tags: `latest` (latest version of the repository), `2026.11.11` (a released
 version, which no longer changes), `sha-…` (a given commit).
 
 **Portainer**: Stacks → Add stack → « Web editor », paste `compose.yaml` and

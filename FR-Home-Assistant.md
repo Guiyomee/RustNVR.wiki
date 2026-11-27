@@ -107,7 +107,11 @@ ouvrir en plus : on passe par Home Assistant, y compris depuis son appli
 mobile et à distance.
 
 1. **Paramètres → Apps → Magasin d'apps → ⋮ → Dépôts** : ajoutez
-   `https://github.com/Guiyomee/RustNVR`.
+   `https://github.com/Guiyomee/RustNVR-HomeAssistant` *(depuis la
+   2026.11.11 ; avant : `https://github.com/Guiyomee/RustNVR`)*.
+   **Déjà installée depuis l'ancien dépôt** : ajoutez le nouveau, installez
+   « RustNVR Proxy » depuis lui avec les mêmes options, puis désinstallez
+   l'ancienne et retirez l'ancien dépôt.
 2. Installez **RustNVR Proxy**. Dans **Configuration**, réglez `server` sur
    l'adresse de RustNVR vue depuis Home Assistant, sans chemin, par exemple
    `http://192.168.1.10:8080` (ou `https://…` si RustNVR sert lui-même le
@@ -166,6 +170,31 @@ trusted_proxies = ["192.168.1.5", "172.30.32.0/23"]   # IP de Home Assistant, r�
 - **« cross-origin request refused »** : un reverse proxy devant Home
   Assistant doit transmettre l'en-tête `Host` d'origine (ou
   `X-Forwarded-Host`).
+
+### RustNVR dans Home Assistant : l'app « RustNVR » *(BETA, depuis la 2026.11.11)*
+
+Sans autre machine : l'app **RustNVR** fait tourner RustNVR lui-même dans
+Home Assistant OS (mini-PC, NUC, VM en x86-64, ou Raspberry Pi 4 et 5). C'est
+sa première version publique : elle est marquée « expérimentale » dans le
+magasin d'apps, dites-nous ce qui ne va pas.
+
+1. Même dépôt que ci-dessus (`https://github.com/Guiyomee/RustNVR-HomeAssistant`), puis
+   installez **RustNVR** (pas « RustNVR Proxy »).
+2. **Configuration** : le mot de passe du compte `admin` de RustNVR
+   (8 caractères au moins).
+3. Démarrez l'app, cochez **« Afficher dans la barre latérale »**, ouvrez le
+   panneau, connectez-vous avec `admin` et ajoutez vos caméras.
+
+Les enregistrements vont dans `/media/rustnvr` (dossier « Médias », hors des
+sauvegardes de Home Assistant) ; un NAS ajouté dans Home Assistant
+(Paramètres → Système → Stockage → Stockage réseau, usage « Médias ») se
+choisit ensuite dans Paramètres → Stockage de RustNVR. MQTT se règle dans
+l'onglet **Configuration** de l'app : sans adresse de broker, le Mosquitto
+de Home Assistant est branché tout seul ; l'app s'y présente comme
+`rustnvr-ha`, pour ne pas gêner un autre RustNVR branché dessus. Le port 8080
+(onglet Réseau de l'app, fermé par défaut) ouvre l'interface hors de Home
+Assistant, en HTTP. La découverte ONVIF (multicast) ne passe pas depuis
+l'app : donnez l'adresse des caméras à la main si besoin.
 
 ## 5. Automatisations
 

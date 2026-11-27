@@ -8,7 +8,8 @@ Le programme tourne sous un compte sans privilèges (uid 1000).
 
 Deux façons de l'obtenir :
 
-- **image publiée** `ghcr.io/guiyomee/rustnvr` (Linux x86-64), construite par
+- **image publiée** `ghcr.io/guiyomee/rustnvr` (Linux x86-64 et, depuis la
+  2026.11.11, ARM 64 bits : Docker prend celle de la machine), construite par
   GitHub à chaque mise à jour du dépôt : rien à compiler ;
 - **construite sur votre machine** depuis le code (`build: .`), par exemple
   pour une version modifiée.
@@ -24,7 +25,7 @@ docker compose up -d
 docker compose logs -f
 ```
 
-Étiquettes : `latest` (dernière version du dépôt), `2026.11.10` (une version
+Étiquettes : `latest` (dernière version du dépôt), `2026.11.11` (une version
 publiée, qui ne change plus), `sha-…` (un commit précis).
 
 **Portainer** : Stacks → Add stack → « Web editor », collez `compose.yaml`

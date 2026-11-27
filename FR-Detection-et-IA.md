@@ -35,8 +35,8 @@ dessinez des zones, ou ajoutez l'IA pour ne garder que ce qui compte.
 **Image figée ou masquée** *(depuis la 2026.11.10)* : pendant qu'elle
 tourne, la détection remarque aussi une image qui ne change plus du tout
 depuis 5 minutes (caméra bloquée qui envoie encore son flux) ou qui devient
-d'un coup uniforme pendant 1 minute (objectif couvert, caméra masquée,
-lumière éteinte). La caméra porte alors un badge rouge, et les
+d'un coup uniforme ou floue pendant 1 minute (objectif couvert, main devant
+la caméra — reconnue depuis la 2026.11.11 —, lumière éteinte). La caméra porte alors un badge rouge, et les
 [notifications](FR-Notifications) « Caméra hors ligne / rétablie » le
 signalent, puis son retour. La nuit qui tombe peu à peu et l'infrarouge qui
 s'allume ne comptent pas. Pour une pièce sombre où l'on éteint la lumière
@@ -186,7 +186,33 @@ journal dit pourquoi.
 **Garder les images analysées**, puis **Rejouer l'IA** : RustNVR garde chaque
 image analysée avec ce qu'il y a trouvé, et peut rejouer une journée avec
 d'autres réglages (« Avant : rien · Maintenant : Personne 78 % »). C'est la
-bonne façon de choisir un modèle ou un seuil sur vos propres images.
+bonne façon de choisir un modèle ou un seuil sur vos propres images. Une
+image se supprime seule depuis la page **Images** *(depuis la 2026.11.11)*,
+une journée entière depuis « Rejouer l'IA ».
+
+### Lire les plaques d'immatriculation *(depuis la 2026.11.11)*
+
+Paramètres → **Intelligence artificielle** → cochez **Lire les plaques
+d'immatriculation**, puis téléchargez les deux petits modèles proposés
+(13 Mo en tout, licence MIT) et enregistrez. Ça marche avec l'IA intégrée
+comme avec CodeProject.AI.
+
+Quand une voiture, un camion, un bus ou une moto est reconnu, RustNVR prend
+une image du **flux principal** et lit la plaque. Elle s'affiche dans
+l'événement (« Voiture 92 % · AB-123-CD »), part dans MQTT et dans les
+notifications (variable `{plaque}`), et se cherche dans **Événements** →
+**Plaque** (un morceau suffit : `AB-12`).
+
+Il faut une plaque d'au moins **60 pixels de large** dans l'image : une
+caméra qui filme l'entrée ou l'allée d'assez près. Une plaque n'est gardée
+que si chaque caractère est lu avec une grande confiance : mieux vaut rien
+qu'une plaque fausse. Les plaques restent sur votre serveur, et
+disparaissent avec les événements.
+
+**Plaques connues** : sous « Lire les plaques », « Ajouter une plaque »
+associe une plaque à un nom (« Voiture de Paul »). Quand elle est lue, le
+nom s'affiche avec elle : « AB-123-CD (Paul) » dans l'événement, dans les
+notifications (`{plaque}`) et dans MQTT (`plate_owner`).
 
 Si le fournisseur ne répond pas, l'événement est enregistré quand même, sans
 objets. Détails, mesures et carte graphique :

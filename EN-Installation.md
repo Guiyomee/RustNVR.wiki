@@ -2,7 +2,9 @@
 
 [Français](FR-Installation)
 
-RustNVR runs on Linux x86-64. Three ways to install it:
+RustNVR runs on Linux x86-64 and, since 2026.11.11, on ARM 64-bit
+(Raspberry Pi 4 and 5 on 64-bit Raspberry Pi OS, other ARM boards) with
+Docker or Debian. Three ways to install it:
 
 | Installation | For | Guide |
 |---|---|---|
