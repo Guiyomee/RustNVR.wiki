@@ -52,6 +52,19 @@ exemple `/mnt/nas/rustnvr:/nas`), donnez le dossier au compte 1000
 (`sudo chown -R 1000:1000 /mnt/nas/rustnvr`), puis déclarez `/nas`. Sous
 Proxmox, l'option `--smb` du script d'installation fait tout cela.
 
+**Dans Home Assistant OS** (l'app RustNVR), c'est Home Assistant qui monte
+le NAS (Synology, QNAP…) :
+
+1. **Paramètres → Système → Stockage → Ajouter un stockage réseau** dans
+   Home Assistant : usage **« Médias »**, un nom (par exemple `nas`),
+   l'adresse du NAS et son dossier partagé (SMB ou NFS) ;
+2. dans RustNVR, **Paramètres → Stockage → Ajouter un point de stockage**,
+   type « Dossier / partage NAS monté », dossier **`/media/nas`** (le nom choisi à l'étape 1) ; mettez-le par défaut
+   ou choisissez-le caméra par caméra.
+
+Sans NAS, l'app enregistre dans `/media/rustnvr`, le dossier « Médias » de
+Home Assistant (pas compris dans les sauvegardes de Home Assistant).
+
 ## Rétention
 
 Par point de stockage et, si besoin, par caméra :

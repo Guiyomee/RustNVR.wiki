@@ -43,6 +43,17 @@ on do not count. For a dark room whose light is switched off in the
 evening, untick « Report a frozen or covered picture » in the camera's
 Detection tab. Outside the ranges of its schedule, nothing is looked at.
 
+**Fewer false motions at night** *(since 2026.12.01)*: in the camera's
+Detection tab,
+- **Ignore small specks (rain, snow, insects, leaves)**: only changes in
+  one piece and large enough count. Drops, insects lit by the infrared or a
+  pile of branches moving in the wind no longer trigger; a person or a car,
+  even far away, is still detected.
+- **Only when the AI recognizes an object** (with the AI): motion in which
+  the AI sees nothing (a spider thread in front of the lens, an insect, a
+  shadow) makes no notification, no event, nothing in Home Assistant.
+  Recording still starts at once.
+
 **Schedule** *(since 2026.11.08)*: in the Detection tab, ranges (days and
 hours, for example « every day from 22:00 to 06:00 » or « Saturday and
 Sunday, all day ») limit the camera's detection. Outside them, motion and
@@ -93,6 +104,12 @@ Entrance → Living room, or Garage → Entrance). For each arrow:
   plenty if one may stop on the way (putting the shopping down).
 - **Also the other way** (ticked by default): for someone leaving.
 
+*(Since 2026.12.01)* A camera **in the middle** of the journey need not
+recognize the person: plain motion on it, within the delays of its arrows,
+joins the two cameras where the person was seen (Doorbell → Garage → Garden,
+even when the AI sees nobody from behind on the garage). If several motions
+could, RustNVR takes none.
+
 A journey only links the same kind of object (a person then a person). When
 two people walk by at once and RustNVR cannot tell who is who, it links
 nothing rather than getting it wrong. The cameras are put in the order they
@@ -124,7 +141,7 @@ concerned, only during such motion.
 | Provider | For |
 |---|---|
 | **Built-in** (YOLOX, run by RustNVR) | nothing else to install: **Download** button (YOLOX-nano, 3.7 MB, hash checked), then Save |
-| **CodeProject.AI / DeepStack** | a separate server, mostly useful with an NVIDIA card |
+| **CodeProject.AI / DeepStack** | a separate server, mostly useful with an NVIDIA card; not updated since December 2024 (DeepStack since 2022) |
 
 Choosing a built-in model (one desktop processor core):
 
@@ -144,6 +161,102 @@ the cores of the container or LXC: the more it has, the faster (YOLOX-m:
 0.8 s with 2 cores, 0.3 s with 4). To leave one free,
 on a Raspberry Pi for instance, add `RUSTNVR_AI_THREADS=3` to
 `/etc/rustnvr/rustnvr.env` and restart RustNVR.
+
+### On the Intel graphics chip *(since 2026.11.12)*
+
+On an **Intel processor of 6th generation or later** (mini-PC, NUC, i3/i5/i7
+with integrated graphics, N100, Core Ultra), the built-in AI can compute on
+the **graphics chip** with OpenVINO, Intel's engine: about **twice as
+fast**, and the processor stays free for the rest (YOLOX-m: 180 ms instead
+of 446 ms on an HD 530 chip).
+
+1. Give the chip to RustNVR, as for video conversion:
+   - **Docker**: `devices: ["/dev/dri:/dev/dri"]` and `group_add` with the
+     host's `render` group (`getent group render`);
+   - **Proxmox LXC**: `pct set <id> -dev0 /dev/dri/renderD128,gid=<gid of
+     the render group in the LXC>`, then restart the LXC (the Proxmox script
+     does it with the "graphics chip" option).
+     If the chip comes **after** RustNVR was installed, its service does not
+     see it yet (`PrivateDevices` hardening): run the RustNVR update, which
+     sets it, or add the file
+     `/etc/systemd/system/rustnvr.service.d/devices.conf` holding
+     `[Service]` then `PrivateDevices=no`, then `systemctl daemon-reload &&
+     systemctl restart rustnvr`.
+2. **Settings → Artificial intelligence → Computing**: **Download** button.
+   It fetches OpenVINO (85 MB) and, when the machine has none, **Intel's
+   compute driver** (110 to 150 MB depending on the chip), kept in the data
+   folder: nothing is installed in the system, it also works on Debian 13
+   and in Docker.
+3. Keep **Automatic** (the default), then **restart RustNVR**. "Computing"
+   then shows "GPU Intel · OpenVINO". "Processor only" leaves the chip to the
+   video conversions. When a new version of RustNVR brings a newer OpenVINO
+   or driver, the button becomes **Update**.
+
+If the chip is lost on the way (given to a VM, driver crash), recognition
+moves to the processor by itself after 3 failures, then tries the chip
+again every 10 minutes and goes back to it as soon as it answers: nothing
+to restart.
+
+The first start on the chip takes a few more seconds (the chip prepares the
+model, once and for all); RustNVR's memory grows by about 350 MiB (Intel's
+driver). If the chip does not answer, RustNVR computes on the processor and
+the setting says what is missing (chip not visible, access denied, chip too
+old). On **Debian 12** with a chip of 12th generation or later, install
+Debian's driver instead (`apt install intel-opencl-icd`): RustNVR then uses
+it without downloading anything.
+
+For an **NVIDIA** card, go through CodeProject.AI (above); it has not been
+updated since December 2024, but stays supported.
+
+### On an NVIDIA card *(since 2026.12.01, being tested)*
+
+With a recent **NVIDIA** card (Turing generation or later: GTX 16xx, RTX
+20xx and newer) and its driver **580 or later** on the machine, the
+built-in AI can compute on the card with **CUDA**. ⚠ Not yet tried on a
+real card: your feedback is welcome.
+
+1. Give the card to RustNVR:
+   - **Docker**: the NVIDIA Container Toolkit on the host, then
+     `gpus: all` in `compose.yaml` (lines ready as comments);
+   - **Proxmox LXC**: the driver on the host, the same version in the LXC
+     without its kernel module (`./NVIDIA-Linux-x86_64-<version>.run
+     --no-kernel-modules`) and the `/dev/nvidia*` devices passed
+     (`lxc.cgroup2.devices.allow` and `lxc.mount.entry` lines, see
+     docs/AI.md);
+   - **Debian**: the `nvidia-driver` package; `nvidia-smi` must see the
+     card.
+2. **Settings → Artificial intelligence → Computing**: the **NVIDIA card**
+   block says whether the card is ready, then **Download CUDA** (≈ 1.5 GB,
+   official packages of Microsoft and NVIDIA, kept in the data folder).
+3. Keep **Automatic**, then **restart RustNVR**: "Computing" shows "GPU
+   NVIDIA". In automatic, the NVIDIA card goes before the Intel chip.
+
+If the card is not ready, RustNVR computes on the Intel chip or the
+processor, and the setting says what is missing.
+
+### On a Google Coral *(since 2026.11.12)*
+
+A **Google Coral** (USB Accelerator, or M.2 / Mini PCIe card) analyses a
+picture in about ten milliseconds, and the processor stays free. RustNVR uses
+it directly, as Frigate does, without CodeProject.AI or Python. Contributed by
+cddu33, tried on a real USB Coral.
+
+1. Give the Coral to RustNVR:
+   - **Proxmox LXC**: `rustnvr-lxc.sh --coral` (udev rule on the host, USB
+     bus or `/dev/apex_0` passed through);
+   - **Docker**: `devices: ["/dev/bus/usb:/dev/bus/usb"]` (or `/dev/apex_0`
+     for a PCIe Coral), with the udev rule of
+     `packaging/udev/60-rustnvr-coral.rules` on the host;
+   - **Debian**: `install.sh` sets the udev rule and installs libusb.
+2. **Settings → Artificial intelligence → Google Coral (Edge TPU)**: the box
+   shows the libraries and the Corals seen. **Download** the SSDLite
+   MobileDet model (5.4 MB), then Save.
+3. "Computing" shows "Coral USB · Edge TPU".
+
+An unplugged Coral is opened again by itself once plugged back. It serves
+one program at a time: stop Frigate if it uses it too. From an earlier
+version installed from the archive, run `rustnvr-update` **twice** (the first
+time, the old update script runs).
 
 Useful settings:
 
@@ -179,6 +292,12 @@ settings (« Before: nothing · Now: Person 78 % »). It is the right way to
 pick a model or a threshold on your own pictures. One picture is deleted
 from the **Pictures** page *(since 2026.11.11)*, a whole day from « Replay
 the AI ».
+*(Since 2026.12.01)* With **Read license plates**, the replay also reads
+the plate of the vehicles (« Car 64 % (AB123CD) »). It reads it on the kept
+picture, the sub stream's, smaller: it reads fewer than live.
+*(Since 2026.12.01)* The replay applies the confidence threshold of
+the picture itself: day or night by its time, and by the camera's night
+vision at that moment if your night threshold follows it.
 
 ### Read license plates *(since 2026.11.11)*
 

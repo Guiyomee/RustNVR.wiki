@@ -11,7 +11,11 @@ decoding it: a camera costs almost nothing to the processor.
 **Cameras → Search the network**: RustNVR looks for ONVIF cameras and open
 RTSP ports on your network. With the camera's user name and password, it
 reads its stream addresses (ONVIF), or tries the usual paths of the makers,
-then fills in the form.
+then fills in the form. *(Since 2026.12.01)* The paths are also tried when
+ONVIF refuses the password (common on Dahua recorders, where ONVIF has its
+own accounts), and **Doorbird** doorbells are recognized. Behind a recorder
+(NVR), the search finds channel 1: for the other cameras, change
+`channel=1` into `channel=2`, `3`… in the address.
 
 Or **Add a camera** by hand:
 
@@ -79,6 +83,18 @@ tile by its grip. RustNVR keeps the order: the same on the computer, the
 phone and for every account, and on every page (Playback, Events…).
 « Ordre par défaut » (default order) goes back to the configuration's. The
 number of cameras per row stays specific to each device.
+
+*(Since 2026.12.01)* The **eye** button, next to the grip, **hides a camera
+from the overview**: for instance the second lens of a Reolink TrackMix,
+which only zooms on the first one. The choice holds on every device; the
+camera keeps recording and stays in Playback, Videos, Events, notifications
+and the video wall. The « N hidden cameras » button, in the bar above the
+tiles, shows them again to put them back; when every camera is hidden, the
+overview says so and offers to show them.
+
+*(Since 2026.12.01)* During a motion, a small pictogram next to « REC » (a
+person, a car, a dog, a cat…) shows what the AI recognizes right now, on the
+tile and on the camera's page.
 
 ## The page of a camera
 

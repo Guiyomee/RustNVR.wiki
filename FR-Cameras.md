@@ -12,6 +12,11 @@ décoder : une caméra ne coûte presque rien au processeur.
 les ports RTSP ouverts de votre réseau. Avec l'identifiant et le mot de
 passe de la caméra, il lit ses adresses de flux (ONVIF), ou essaie les
 chemins habituels des fabricants, puis préremplit le formulaire.
+*(Depuis la 2026.12.01)* Les chemins sont aussi essayés quand ONVIF refuse le
+mot de passe (fréquent sur les enregistreurs Dahua, où ONVIF a ses propres
+comptes), et les sonnettes **Doorbird** sont reconnues. Derrière un
+enregistreur (NVR), la recherche trouve le canal 1 : pour les autres
+caméras, changez `channel=1` en `channel=2`, `3`… dans l'adresse.
 
 Ou **Ajouter une caméra** à la main :
 
@@ -81,6 +86,19 @@ l'ordinateur, le téléphone et pour tous les comptes, et sur toutes les pages
 (Lecture, Événements…). « Ordre par défaut » revient à celui de la
 configuration. Le nombre de caméras par ligne, lui, reste propre à chaque
 appareil.
+
+*(Depuis la 2026.12.01)* Le bouton **œil**, à côté de la poignée, **masque
+une caméra de la vue d'ensemble** : par exemple le second objectif d'une
+Reolink TrackMix, qui ne fait que zoomer sur le premier. Le choix vaut pour
+tous les appareils ; la caméra continue d'enregistrer et reste dans Lecture,
+Vidéos, Événements, les notifications et le mur d'écrans. Le bouton « N
+caméras masquées », dans la barre au-dessus des vignettes, les réaffiche le
+temps de les remettre ; si toutes sont masquées, l'accueil le dit et propose
+de les afficher.
+
+*(Depuis la 2026.12.01)* Pendant un mouvement, un petit pictogramme à côté de
+« REC » (un personnage, une voiture, un chien, un chat…) montre ce que l'IA
+reconnaît en ce moment, sur la vignette et sur la page de la caméra.
 
 ## La page d'une caméra
 

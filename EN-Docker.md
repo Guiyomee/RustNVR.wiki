@@ -25,7 +25,7 @@ docker compose up -d
 docker compose logs -f
 ```
 
-Tags: `latest` (latest version of the repository), `2026.11.11` (a released
+Tags: `latest` (latest version of the repository), `2026.12.01` (a released
 version, which no longer changes), `sha-…` (a given commit).
 
 **Portainer**: Stacks → Add stack → « Web editor », paste `compose.yaml` and
@@ -207,6 +207,12 @@ docker compose down                           # stops (the volumes are kept)
 ```
 
 `docker stop` sends SIGTERM: RustNVR finishes its segments and stops cleanly.
+
+*(Since 2026.12.01)* **Settings → System → Restart RustNVR**
+(administrators) does the same, then relies on Docker to start the container
+again: it needs a `restart` policy (`unless-stopped` in the provided
+`compose.yaml`). « Stop » is not offered under Docker, which would start it
+again at once: `docker stop rustnvr`.
 
 The image has a **health check**: every 30 s, `rustnvr health` asks the
 server. Portainer and `docker ps` show « healthy », or « unhealthy » after 3

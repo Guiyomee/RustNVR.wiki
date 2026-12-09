@@ -44,6 +44,18 @@ le soir, décochez « Signaler une image figée ou masquée » dans l'onglet
 Détection de la caméra. Hors des plages de sa programmation, rien n'est
 regardé.
 
+**Moins de faux mouvements la nuit** *(depuis la 2026.12.01)* : dans
+l'onglet Détection de la caméra,
+- **Ignorer les petites taches (pluie, neige, insectes, feuilles)** : seuls
+  comptent les changements d'un seul tenant assez grands. Les gouttes, les
+  insectes éclairés par l'infrarouge ou un tas de branches qui bouge au vent
+  ne déclenchent plus ; une personne ou une voiture, même loin, reste
+  détectée.
+- **Seulement si l'IA reconnaît un objet** (avec l'IA) : un mouvement où
+  l'IA ne voit rien (fil d'araignée devant l'objectif, insecte, ombre) ne
+  fait ni notification ni événement, ni rien dans Home Assistant.
+  L'enregistrement démarre quand même tout de suite.
+
 **Programmation** *(depuis la 2026.11.08)* : dans l'onglet Détection, des
 plages (jours et heures, par exemple « tous les jours de 22:00 à 06:00 » ou
 « samedi et dimanche, toute la journée ») limitent la détection de la
@@ -97,6 +109,12 @@ Tout parcours qui suit les flèches est reconnu, entier ou en partie
   Comptez large si l'on peut s'arrêter en chemin (poser des courses).
 - **Aussi dans l'autre sens** (coché par défaut) : pour quelqu'un qui part.
 
+*(Depuis la 2026.12.01)* Une caméra **au milieu** du trajet n'a pas besoin de
+reconnaître la personne : un simple mouvement sur elle, dans les délais de
+ses flèches, relie les deux caméras où la personne a été vue (Sonnette →
+Garage → Jardin, même si l'IA ne voit personne de dos sur le garage). S'il y
+a plusieurs mouvements possibles, RustNVR n'en prend aucun.
+
 Un trajet ne relie que la même sorte d'objet (une personne puis une
 personne). Si deux personnes passent en même temps et qu'on ne peut pas
 savoir qui est qui, RustNVR ne relie rien plutôt que de se tromper. Les
@@ -130,7 +148,7 @@ pendant ces mouvements.
 | Fournisseur | Pour |
 |---|---|
 | **Intégrée** (YOLOX, exécuté par RustNVR) | rien d'autre à installer : bouton **Télécharger** (YOLOX-nano, 3,7 Mo, empreinte vérifiée), puis Enregistrer |
-| **CodeProject.AI / DeepStack** | un serveur à part, utile surtout avec une carte NVIDIA |
+| **CodeProject.AI / DeepStack** | un serveur à part, utile surtout avec une carte NVIDIA ; plus mis à jour depuis décembre 2024 (DeepStack depuis 2022) |
 
 Choisir un modèle intégré (un cœur de processeur de bureau) :
 
@@ -150,6 +168,105 @@ répartit chaque image sur tous les cœurs du conteneur ou du LXC : plus il en
 a, plus c'est rapide (YOLOX-m : 0,8 s avec 2 cœurs, 0,3 s avec 4). Pour en laisser un libre, sur un Raspberry Pi par exemple,
 ajoutez `RUSTNVR_AI_THREADS=3` dans `/etc/rustnvr/rustnvr.env` puis
 redémarrez RustNVR.
+
+### Sur la puce graphique Intel *(depuis la 2026.11.12)*
+
+Sur un processeur **Intel de 6e génération ou plus** (mini-PC, NUC, i3/i5/i7
+avec puce intégrée, N100, Core Ultra), l'IA intégrée peut calculer sur la
+**puce graphique** avec OpenVINO, le moteur d'Intel : environ **deux fois
+plus vite**, et le processeur reste libre pour le reste (YOLOX-m : 180 ms au
+lieu de 446 ms sur une puce HD 530).
+
+1. Donnez la puce à RustNVR, comme pour la conversion vidéo :
+   - **Docker** : `devices: ["/dev/dri:/dev/dri"]` et `group_add` avec le
+     groupe `render` de l'hôte (`getent group render`) ;
+   - **LXC Proxmox** : `pct set <id> -dev0 /dev/dri/renderD128,gid=<gid du
+     groupe render dans le LXC>`, puis redémarrez le LXC (le script Proxmox
+     le fait avec l'option « puce graphique »).
+     Si la puce arrive **après** l'installation de RustNVR, son service ne la
+     voit pas encore (protection `PrivateDevices`) : lancez la mise à jour
+     de RustNVR, qui le règle, ou ajoutez le fichier
+     `/etc/systemd/system/rustnvr.service.d/devices.conf` contenant
+     `[Service]` puis `PrivateDevices=no`, puis `systemctl daemon-reload &&
+     systemctl restart rustnvr`.
+2. **Paramètres → Intelligence artificielle → Calcul** : bouton
+   **Télécharger**. Il prend OpenVINO (85 Mo) et, si la machine ne l'a pas,
+   le **pilote de calcul d'Intel** (110 à 150 Mo selon la puce), rangés dans
+   le dossier de données : rien n'est installé dans le système, ça marche
+   aussi sous Debian 13 et dans Docker.
+3. Laissez **Automatique** (le choix par défaut), puis **redémarrez
+   RustNVR**. « Calcul » affiche alors « GPU Intel · OpenVINO ». « Processeur
+   seulement » laisse la puce aux conversions vidéo. Quand une nouvelle
+   version de RustNVR apporte un OpenVINO ou un pilote plus récent, le
+   bouton devient **Mettre à jour**.
+
+Si la puce est perdue en route (rendue à une VM, pilote planté), la
+reconnaissance passe d'elle-même sur le processeur après 3 échecs, puis
+réessaie la puce toutes les 10 minutes et y revient dès qu'elle répond :
+rien à redémarrer.
+
+Le premier démarrage sur la puce prend quelques secondes de plus (la puce
+prépare le modèle, une fois pour toutes) ; la mémoire de RustNVR augmente
+d'environ 350 Mio (pilote d'Intel). Si la puce ne répond pas, RustNVR
+calcule sur le processeur et le réglage dit ce qui manque (puce invisible,
+accès refusé, puce trop ancienne). Sur **Debian 12** avec une puce de 12e
+génération ou plus, installez plutôt le pilote de Debian (`apt install
+intel-opencl-icd`) : RustNVR l'utilise alors sans rien télécharger.
+
+Pour une carte **NVIDIA**, passez par CodeProject.AI (ci-dessus) ; il n'est
+plus mis à jour depuis décembre 2024, mais reste pris en charge.
+
+### Sur une carte NVIDIA *(depuis la 2026.12.01, en test)*
+
+Avec une carte **NVIDIA** récente (génération Turing ou plus : GTX 16xx,
+RTX 20xx et suivantes) et son pilote **580 ou plus récent** sur la machine,
+l'IA intégrée peut calculer sur la carte avec **CUDA**. ⚠ Pas encore essayé
+sur une vraie carte : vos retours sont les bienvenus.
+
+1. Donnez la carte à RustNVR :
+   - **Docker** : le NVIDIA Container Toolkit sur l'hôte, puis `gpus: all`
+     dans `compose.yaml` (lignes prêtes en commentaire) ;
+   - **LXC Proxmox** : le pilote sur l'hôte, la même version dans le LXC
+     sans son module noyau (`./NVIDIA-Linux-x86_64-<version>.run
+     --no-kernel-modules`) et les périphériques `/dev/nvidia*` transmis
+     (lignes `lxc.cgroup2.devices.allow` et `lxc.mount.entry`, voir
+     docs/AI.md) ;
+   - **Debian** : le paquet `nvidia-driver` ; `nvidia-smi` doit voir la
+     carte.
+2. **Paramètres → Intelligence artificielle → Calcul** : le bloc **Carte
+   NVIDIA** dit si la carte est prête, puis **Télécharger CUDA** (≈ 1,5 Go,
+   paquets officiels de Microsoft et NVIDIA, rangés dans le dossier de
+   données).
+3. Laissez **Automatique**, puis **redémarrez RustNVR** : « Calcul »
+   affiche « GPU NVIDIA ». En automatique, la carte NVIDIA passe avant la
+   puce Intel.
+
+Si la carte n'est pas prête, RustNVR calcule sur la puce Intel ou le
+processeur, et le réglage dit ce qui manque.
+
+### Sur un Google Coral *(depuis la 2026.11.12)*
+
+Un **Google Coral** (clé USB Accelerator, ou carte M.2 / Mini PCIe) analyse
+une image en une dizaine de millisecondes, le processeur reste libre. RustNVR
+l'utilise directement, comme Frigate, sans CodeProject.AI ni Python.
+Contribution de cddu33, essayée sur un vrai Coral USB.
+
+1. Donnez le Coral à RustNVR :
+   - **LXC Proxmox** : `rustnvr-lxc.sh --coral` (règle udev sur l'hôte, bus
+     USB ou `/dev/apex_0` transmis) ;
+   - **Docker** : `devices: ["/dev/bus/usb:/dev/bus/usb"]` (ou
+     `/dev/apex_0` pour un Coral PCIe), avec la règle udev de
+     `packaging/udev/60-rustnvr-coral.rules` sur l'hôte ;
+   - **Debian** : `install.sh` pose la règle udev et installe libusb.
+2. **Paramètres → Intelligence artificielle → Google Coral (Edge TPU)** : le
+   cadre montre les bibliothèques et les Coral vus. **Télécharger** le modèle
+   SSDLite MobileDet (5,4 Mo), puis Enregistrer.
+3. « Calcul » affiche « Coral USB · Edge TPU ».
+
+Un Coral débranché est rouvert tout seul une fois rebranché. Il ne sert qu'à
+un programme à la fois : arrêtez Frigate s'il l'utilise aussi. Depuis une
+version précédente installée par l'archive, lancez `rustnvr-update` **deux
+fois** (la première fois, c'est l'ancien script de mise à jour qui tourne).
 
 Réglages utiles :
 
@@ -189,6 +306,12 @@ d'autres réglages (« Avant : rien · Maintenant : Personne 78 % »). C'est la
 bonne façon de choisir un modèle ou un seuil sur vos propres images. Une
 image se supprime seule depuis la page **Images** *(depuis la 2026.11.11)*,
 une journée entière depuis « Rejouer l'IA ».
+*(Depuis la 2026.12.01)* Avec **Lire les plaques**, le rejeu lit aussi la
+plaque des véhicules (« Voiture 64 % (AB123CD) »). Il la lit sur l'image
+gardée, celle du flux secondaire, plus petite : il en lit moins qu'en direct.
+*(Depuis la 2026.12.01)* Le rejeu applique le seuil de confiance de
+l'image elle-même : jour ou nuit selon son heure, et selon la vision de nuit
+de la caméra à ce moment-là si votre seuil de nuit la suit.
 
 ### Lire les plaques d'immatriculation *(depuis la 2026.11.11)*
 

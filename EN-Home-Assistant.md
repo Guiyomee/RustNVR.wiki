@@ -40,6 +40,7 @@ are their identifiers. For a camera named « Jardin » (garden):
 | Caméra active | `switch.jardin_camera_active` | off: camera paused (no connection, no recording) until switched on again or RustNVR restarts *(since 2026.11.07)* |
 | Notifications | `switch.jardin_notifications` | off: no more notifications (webhooks) of its motion, objects and crossings; it still records, failures still go through (see [Notifications](EN-Notifications)) *(since 2026.11.09)* |
 | Personne (person) | `binary_sensor.jardin_personne` (with AI) | person recognized during the motion |
+| Personnes (persons) *(since 2026.12.01)* | `sensor.jardin_personnes` (with AI) | number of persons seen during the ongoing motion, 0 at its end |
 | Dernier mouvement (last motion) | `camera.jardin_dernier_mouvement` | picture of the start of the last event |
 | Dernière personne (last person) | `camera.jardin_derniere_personne` (with AI) | picture of the recognized person, with its box |
 | Mode d'enregistrement | `select.jardin_mode_d_enregistrement` | « Continu », « Sur mouvement », « Arrêté » |

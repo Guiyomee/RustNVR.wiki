@@ -50,6 +50,19 @@ With Docker, mount the share on the host, add it to `volumes` (for example
 (`sudo chown -R 1000:1000 /mnt/nas/rustnvr`), then declare `/nas`. With
 Proxmox, the `--smb` option of the install script does all that.
 
+**In Home Assistant OS** (the RustNVR app), Home Assistant mounts the NAS
+(Synology, QNAP…):
+
+1. **Settings → System → Storage → Add network storage** in Home
+   Assistant: usage **« Media »**, a name (for example `nas`), the NAS
+   address and its shared folder (SMB or NFS);
+2. in RustNVR, **Settings → Storage → Add a storage destination**, kind
+   « Folder / mounted NAS share », folder **`/media/nas`** (the name chosen in step 1); make it the default or pick
+   it camera by camera.
+
+Without a NAS, the app records to `/media/rustnvr`, Home Assistant's « Media »
+folder (not in Home Assistant's backups).
+
 ## Retention
 
 Per storage destination and, if needed, per camera:

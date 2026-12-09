@@ -9,6 +9,7 @@
 | Docker | `docker compose logs -f` |
 | Service, LXC | `journalctl -u rustnvr -f` |
 | Interface | **Paramètres → Journaux** (administrateurs), en direct |
+| Consommation | **Paramètres → Statistiques** *(depuis la 2026.11.12)* : processeur, mémoire, puce graphique et débit sur 1 h, 24 h ou 7 jours, pour RustNVR et chaque caméra, avec les pics et leur heure |
 
 Plus de détails : `RUST_LOG=debug`.
 
@@ -35,6 +36,17 @@ Plus de détails : `RUST_LOG=debug`.
 - « Faible latence » (WebRTC) échoue : il faut un chemin UDP direct (réseau
   local ou VPN) ; le direct standard marche toujours.
 - Pas de direct sur iPhone pour l'instant.
+
+## Derrière un reverse proxy
+
+- « Refusé avant d'arriver à RustNVR » (avant la 2026.12.01 : « Erreur
+  HTTP 403 ») sur une suppression ou une modification : un middleware de
+  sécurité du proxy bloque les méthodes PUT, PATCH ou DELETE (CrowdSec
+  AppSec, Coraza ou ModSecurity avec les règles OWASP, qui n'autorisent que
+  GET, HEAD, POST et OPTIONS par défaut). Ajoutez `PUT PATCH DELETE` aux
+  méthodes autorisées (`tx.allowed_methods` des règles OWASP), ou retirez ce
+  middleware du routeur de RustNVR. L'accès direct par `http://IP:8080`
+  confirme que le proxy est en cause.
 
 ## Le NAS
 

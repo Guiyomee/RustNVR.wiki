@@ -39,6 +39,7 @@ Pour une caméra nommée « Jardin » :
 | Caméra active | `switch.jardin_camera_active` | coupé : caméra en pause (ni connexion, ni enregistrement) jusqu'à ce qu'on le rallume ou au redémarrage de RustNVR *(depuis la 2026.11.07)* |
 | Notifications | `switch.jardin_notifications` | coupé : plus de notification (webhooks) de ses mouvements, objets et passages ; elle enregistre toujours, les pannes passent toujours (voir [Notifications](FR-Notifications)) *(depuis la 2026.11.09)* |
 | Personne | `binary_sensor.jardin_personne` (avec l'IA) | personne reconnue pendant le mouvement |
+| Personnes *(depuis la 2026.12.01)* | `sensor.jardin_personnes` (avec l'IA) | nombre de personnes vues pendant le mouvement en cours, 0 à sa fin |
 | Dernier mouvement | `camera.jardin_dernier_mouvement` | image du début du dernier événement |
 | Dernière personne | `camera.jardin_derniere_personne` (avec l'IA) | image de la personne reconnue, avec son cadre |
 | Mode d'enregistrement | `select.jardin_mode_d_enregistrement` | « Continu », « Sur mouvement », « Arrêté » |

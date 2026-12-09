@@ -9,6 +9,7 @@
 | Docker | `docker compose logs -f` |
 | Service, LXC | `journalctl -u rustnvr -f` |
 | Interface | **Settings → Logs** (administrators), live |
+| Resource use | **Settings → Statistics** *(since 2026.11.12)*: processor, memory, graphics chip and bit rate over 1 h, 24 h or 7 days, for RustNVR and each camera, with the peaks and their time |
 
 More details: `RUST_LOG=debug`.
 
@@ -34,6 +35,17 @@ More details: `RUST_LOG=debug`.
 - « Low latency » (WebRTC) fails: it needs a direct UDP path (local network or
   VPN); the standard live view always works.
 - No live view on iPhone for now.
+
+## Behind a reverse proxy
+
+- « Refused before reaching RustNVR » (before 2026.12.01: « HTTP error
+  403 ») on a deletion or a change: a security middleware of the proxy
+  blocks the PUT, PATCH or DELETE methods (CrowdSec AppSec, Coraza or
+  ModSecurity with the OWASP rules, which only allow GET, HEAD, POST and
+  OPTIONS by default). Add `PUT PATCH DELETE` to the allowed methods
+  (`tx.allowed_methods` of the OWASP rules), or remove that middleware from
+  RustNVR's router. Direct access through `http://IP:8080` confirms that the
+  proxy is the cause.
 
 ## The NAS
 
