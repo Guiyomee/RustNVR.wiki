@@ -35,6 +35,8 @@ To tick for each webhook:
 | Camera offline / back | no picture for 1 minute, then online again; *since 2026.11.10*, also a picture frozen for 5 minutes or covered for 1 minute ([detection](EN-Detection-and-AI)) |
 | Recording error | a camera can no longer write (disk full…), then back at the next segment (*since 2026.11.07*) |
 | AI failing / back | object recognition failed 3 times in a row (AI server stopped, unreadable model), then works again (*since 2026.11.10*) |
+| Clip ready | JSON webhooks only: the video clip of the ended event is ready, with its address `clip_url` (Settings → MQTT → « Event clips », see [Home Assistant](EN-Home-Assistant)) (*since 2026.12.02*) |
+| Time-lapse ready | JSON webhooks only: a video of a custom time-lapse is ready (`rule_name`, `video`, `path`, `url` without account with the event clips, see [Storage](EN-Storage)) (*since 2026.12.02*) |
 
 Filters: **Cameras** (none ticked: all) and **Objects** (none: every event;
 otherwise only the ticked recognized objects, without plain motion).

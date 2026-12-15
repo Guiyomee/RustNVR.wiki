@@ -16,9 +16,14 @@ It is turned on camera by camera: the camera's page → **Detection** tab →
 - **Detection zones**: polygons drawn on the picture, each with its own
   sensitivity. With zones, nothing counts outside them; without a zone, the
   whole picture counts. The zone's name comes with the event.
-- **Privacy masks**: rectangles (a neighbour's window, the street) ignored by
-  detection and blacked out on the pictures (thumbnails, captures,
-  notifications). The recorded video, never re-encoded, stays whole.
+- **Privacy masks**: rectangles (a neighbour's window, the street) or,
+  *since 2026.12.02*, polygons (« Polygone » button, then click the corners
+  and « Terminer »; an orange point can be dragged to adjust a polygon,
+  while drawing it or later, or a corner of a rectangle to resize it), ignored by detection and blacked out on the pictures
+  (thumbnails, captures, notifications). A polygon is blacked out with thin
+  horizontal bands that always cover it whole: along a slanted side, the
+  black goes a little beyond it. The recorded video, never re-encoded, stays
+  whole.
 
 Each motion becomes an **event**: thumbnail, Events page, playback timeline,
 MQTT and [notifications](EN-Notifications). An event ends a few seconds after
@@ -28,6 +33,27 @@ the motion stops.
 recognized object and by zone (once a camera is chosen). On the timeline, an
 event with a recognized object is marked in green and named; its thumbnail
 shows on hover.
+
+*(Since 2026.12.02)* An event in which the AI recognized something is
+named after the object (Car, Person…) instead of Motion. The page keeps the camera, period and ticked types
+from one visit to the next, in the same browser.
+
+*(Since 2026.12.02)* **Deleting many events at once**: « Supprimer des
+événements… » (Delete events…, administrator) opens a dialog with the page's
+filters, which can be changed: camera, period (the last hours or days, or
+"older than 7 / 30 days"), type, zone, recognized objects. It shows how many
+events will go. With the AI, the type **"Motion without AI detection"**,
+chosen by default, clears the noise (shadows, rain, leaves) while keeping
+the people, vehicles or animals that came by; "Motion (with or without AI
+detection)" takes everything. Two clicks on « Supprimer »; the pictures go too,
+the videos and ongoing events stay (Videos page for the videos).
+
+*(Since 2026.12.02)* **Choosing events one by one**: « Sélectionner »
+(Select, administrator) puts a box on each event. A click ticks the event
+instead of opening its video; a journey is ticked as a whole; "Select all
+shown" takes those on screen. « Supprimer la sélection » (Delete the
+selection) deletes the ticked events after a confirmation (1000 at most at
+once); ongoing events cannot be ticked, the videos stay.
 
 Shadows, foliage and rain can trigger it: lower the sensitivity, draw zones,
 or add AI to keep only what matters.
@@ -53,6 +79,11 @@ Detection tab,
   the AI sees nothing (a spider thread in front of the lens, an insect, a
   shadow) makes no notification, no event, nothing in Home Assistant.
   Recording still starts at once.
+  *(Since 2026.12.02)* Below it, **Also delete the video of that motion**
+  (camera recording on motion): once the motion is written, its video is
+  deleted if the AI recognized nothing in it. Only the recordings with a
+  person, a vehicle or an animal are left; a video shared with another
+  event, or in a protected period, stays.
 
 **Schedule** *(since 2026.11.08)*: in the Detection tab, ranges (days and
 hours, for example « every day from 22:00 to 06:00 » or « Saturday and
@@ -156,7 +187,8 @@ computes with **ONNX Runtime**, shipped with it: **2 to 4 times faster** than
 the times above, with the same results (YOLOX-m ≈ 0.3 s on an i5-6500,
 YOLOX-s ≈ 1.7 s on a Raspberry Pi 4). Settings → Artificial intelligence
 shows "Computing: CPU · ONNX Runtime". The Docker image keeps the former
-engine for now ("CPU · tract"). ONNX Runtime spreads each picture over all
+engine for now ("CPU · tract"); *(since 2026.12.02)* Settings → Artificial
+intelligence then says so with a warning and what to do. ONNX Runtime spreads each picture over all
 the cores of the container or LXC: the more it has, the faster (YOLOX-m:
 0.8 s with 2 cores, 0.3 s with 4). To leave one free,
 on a Raspberry Pi for instance, add `RUSTNVR_AI_THREADS=3` to
@@ -248,6 +280,12 @@ cddu33, tried on a real USB Coral.
      for a PCIe Coral), with the udev rule of
      `packaging/udev/60-rustnvr-coral.rules` on the host;
    - **Debian**: `install.sh` sets the udev rule and installs libusb.
+
+   *(Since 2026.12.02)* On Debian and Proxmox, the installation and the
+   updates also give the service access to the devices
+   (`PrivateDevices=no`) when a Coral is there. Before, without a graphics
+   card, the Coral stayed « access denied »: the update to that version
+   followed by a second `rustnvr-update` fixes it.
 2. **Settings → Artificial intelligence → Google Coral (Edge TPU)**: the box
    shows the libraries and the Corals seen. **Download** the SSDLite
    MobileDet model (5.4 MB), then Save.
@@ -286,12 +324,32 @@ cameras serve the photo on their **HTTP port**, off by default: turn it on
 in the Reolink app (Network → Advanced → Port settings → HTTP). When the camera does not give it within 3 s, or refuses, the event
 takes the usual picture and the log says why.
 
+*(Since 2026.12.02)* **Look closer at small motion** (on by default):
+the model shrinks the picture before analysing it, and a cat at the far end
+of the garden is then a dozen pixels. When what moves is small and nothing
+the AI recognized covers it (a car parked elsewhere does not count), RustNVR cuts a square around the
+motion out of the main stream, in full definition, and has it analysed
+too; what is found there is placed on the whole picture, with its box. It
+costs one more analysis, in that case only. A large motion (someone close
+to the camera) is not concerned. The zoom only looks where the detection
+sees motion: an animal sitting and barely moving does not trigger the
+detection; for an animal far from the camera, a high sensitivity or a zone
+drawn where it passes helps.
+
 **Keep the analysed pictures**, then **Replay the AI**: RustNVR keeps each
 analysed picture with what it found there, and can replay a day with other
 settings (« Before: nothing · Now: Person 78 % »). It is the right way to
 pick a model or a threshold on your own pictures. One picture is deleted
 from the **Pictures** page *(since 2026.11.11)*, a whole day from « Replay
 the AI ».
+*(Since 2026.12.02)* **Many pictures at once**: on the Pictures page,
+« Supprimer des images… » (Delete pictures…, administrator) opens a dialog
+with the camera, the period (including "older than 7 / 30 days"), the type
+and the objects, and shows how many pictures will go and the space they
+free. The type **"Without AI detection"**, chosen by default, erases the
+pictures where the AI kept nothing (shadows, rain, leaves); "With a
+recognized object" and "All" take the rest. Two clicks on « Supprimer »;
+the events and the videos stay.
 *(Since 2026.12.01)* With **Read license plates**, the replay also reads
 the plate of the vehicles (« Car 64 % (AB123CD) »). It reads it on the kept
 picture, the sub stream's, smaller: it reads fewer than live.
@@ -324,3 +382,50 @@ MQTT (`plate_owner`).
 When the provider does not answer, the event is recorded anyway, without
 objects. Details, measurements and graphics cards (in French):
 [docs/AI.md](https://github.com/Guiyomee/RustNVR/blob/main/docs/AI.md).
+
+## AI assistant (MCP) *(since 2026.12.02)*
+
+Unrelated to object recognition: the **MCP server** lets an AI assistant
+(Claude Desktop, Claude Code, Home Assistant, n8n…) look at RustNVR and,
+depending on the level chosen, drive it. Off by default; it needs accounts
+(Settings → Users).
+
+**Turn it on**: Settings → Artificial intelligence → **MCP** tab, « MCP
+server » switch, then the **highest level**:
+
+- **Read**: cameras, events, recordings, storage, pictures; the assistant
+  changes nothing;
+- **Act**: also pause detection or a camera, PTZ positions, bookmarks,
+  protecting a period, exporting a clip, time-lapse, manual event;
+- **Administer**: also logs, detection and AI settings, restarting a camera,
+  deleting events (always with a preview first).
+
+Each tool can also be unticked one by one. An assistant never gets more than
+the account of its token: a viewer, or a read-only token, only reads, and
+only its cameras. Accounts, passwords, tokens, backups, updates, adding or
+removing cameras and storage are **never** offered. Actions go to the
+activity log and are listed under « Latest actions ».
+
+**Connect an assistant**: create an [API token](EN-Accounts-and-security)
+(read-only advised). The MCP tab gives the address and ready-to-copy
+commands, for instance for Claude Code:
+
+```sh
+claude mcp add --transport http rustnvr https://nvr.local:8080/api/v1/mcp \
+  --header "Authorization: Bearer rnvr_…"
+```
+
+Claude Desktop goes through the `rustnvr mcp` command, which relays to the
+server; the token is read from an environment variable:
+
+```json
+{ "mcpServers": { "rustnvr": {
+    "command": "rustnvr",
+    "args": ["mcp", "--url", "https://nvr.local:8080"],
+    "env": { "RUSTNVR_TOKEN": "rnvr_…" } } } }
+```
+
+Meant for the local network or a VPN: never open it to the Internet (no
+claude.ai remote connector). Pictures sent to the assistant are scaled down
+to « Picture size » (1280 px by default); videos never go through it, an
+export gives a download link.

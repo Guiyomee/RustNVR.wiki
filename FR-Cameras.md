@@ -6,6 +6,11 @@ RustNVR lit les caméras IP en **RTSP**, en H.264 ou H.265, avec leur son AAC
 ou G.711 (converti en Opus). Il enregistre le flux tel quel, sans le
 décoder : une caméra ne coûte presque rien au processeur.
 
+Chaque caméra a sa **page** (réglages, onglet **Détection** avec les zones et
+les time-lapses, onglet **Enregistrements**) : un clic sur sa vignette dans la
+vue d'ensemble, ou sur son nom dans **Caméras** (en couleur, avec « › » depuis
+la 2026.12.02) l'ouvre.
+
 ## Ajouter une caméra
 
 **Caméras → Rechercher sur le réseau** : RustNVR cherche les caméras ONVIF et

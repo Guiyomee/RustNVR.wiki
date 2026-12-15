@@ -39,6 +39,11 @@ Pour une caméra nommée « Jardin » :
 | Caméra active | `switch.jardin_camera_active` | coupé : caméra en pause (ni connexion, ni enregistrement) jusqu'à ce qu'on le rallume ou au redémarrage de RustNVR *(depuis la 2026.11.07)* |
 | Notifications | `switch.jardin_notifications` | coupé : plus de notification (webhooks) de ses mouvements, objets et passages ; elle enregistre toujours, les pannes passent toujours (voir [Notifications](FR-Notifications)) *(depuis la 2026.11.09)* |
 | Personne | `binary_sensor.jardin_personne` (avec l'IA) | personne reconnue pendant le mouvement |
+| Véhicule *(depuis la 2026.12.02)* | `binary_sensor.jardin_vehicule` (avec l'IA) | voiture, camion, bus, moto, vélo… reconnu pendant le mouvement |
+| Animal *(depuis la 2026.12.02)* | `binary_sensor.jardin_animal` (avec l'IA) | chien, chat, oiseau… reconnu pendant le mouvement |
+| Clip en cours *(depuis la 2026.12.02)* | `binary_sensor.jardin_clip_en_cours` (avec les clips) | le clip vidéo d'un événement terminé est en préparation |
+| Dernier clip *(depuis la 2026.12.02)* | `sensor.jardin_dernier_clip` (avec les clips) | heure de fin de l'événement du dernier clip (« il y a 12 minutes ») ; attributs `clip_url` (adresse du MP4), `id`, `start_ms`, `end_ms`, `objects`, `bytes` |
+| Dernier time-lapse *(depuis la 2026.12.02)* | `sensor.jardin_dernier_time_lapse` | période de la dernière vidéo de time-lapse prête (quotidien, au choix ou à la demande) ; attributs `rule`, `rule_name`, `path`, `url`, `bytes` |
 | Personnes *(depuis la 2026.12.01)* | `sensor.jardin_personnes` (avec l'IA) | nombre de personnes vues pendant le mouvement en cours, 0 à sa fin |
 | Dernier mouvement | `camera.jardin_dernier_mouvement` | image du début du dernier événement |
 | Dernière personne | `camera.jardin_derniere_personne` (avec l'IA) | image de la personne reconnue, avec son cadre |
@@ -197,6 +202,21 @@ de Home Assistant est branché tout seul ; l'app s'y présente comme
 Assistant, en HTTP. La découverte ONVIF (multicast) ne passe pas depuis
 l'app : donnez l'adresse des caméras à la main si besoin.
 
+**Republication RTSP depuis l'app** (VLC, Frigate, Generic Camera) :
+- dans RustNVR (Paramètres → Réseau), l'adresse d'écoute est
+  `0.0.0.0:8554` : l'adresse IP de Home Assistant n'existe pas dans l'app
+  (« Cannot assign requested address ») ;
+- le port s'ouvre ensuite dans l'onglet **Configuration → Réseau** de
+  l'app. Son champ est caché : menu ⋮ de la carte Réseau → **« Afficher
+  les ports désactivés »**. Tant qu'il est vide, le port 8554 de la machine
+  Home Assistant ne mène pas à RustNVR, même si RustNVR affiche « Active » ;
+- chaque port de l'onglet Réseau a son propre numéro. Si une autre app
+  utilise déjà le 8554 (Frigate, par exemple), Home Assistant refuse de
+  démarrer RustNVR (« port 8554 is already in use ») : un autre numéro
+  libre (8555…) convient, et c'est lui qui va dans l'adresse
+  (`rtsp://<home-assistant>:8555/<identifiant technique>`), alors que
+  RustNVR affiche toujours le port 8554 de l'app.
+
 ## 5. Automatisations
 
 Remplacez `mobile_app_mon_telephone` par votre appareil.
@@ -239,6 +259,61 @@ actions:
       data:
         image: /api/camera_proxy/camera.jardin_derniere_personne
 mode: single
+```
+
+**Recevoir la vidéo de l'événement** *(depuis la 2026.12.02)* : dans
+RustNVR, Paramètres → MQTT → « Clips des événements », cocher « Faire un clip
+vidéo de chaque événement terminé » et donner l'adresse de RustNVR vue par
+Home Assistant (par exemple `http://192.168.1.20:8080`). À la fin de chaque
+événement, une fois son enregistrement écrit (jusqu'à une minute plus tard),
+RustNVR découpe un MP4 (quelques secondes avant et après, masques de
+confidentialité compris) et met à jour « Dernier clip » : son état est l'heure
+de l'événement, l'adresse du MP4 est dans son attribut `clip_url`. Les
+réglages choisissent les secondes avant et après, la durée et la taille
+maximales, la définition et le nombre de jours de conservation (7 par
+défaut). L'adresse s'ouvre sans compte : elle est impossible à deviner, mais
+quiconque la reçoit peut voir le clip jusqu'à sa suppression.
+
+```yaml
+alias: Vidéo du jardin
+triggers:
+  - trigger: state
+    entity_id: sensor.jardin_dernier_clip
+actions:
+  - action: notify.mobile_app_mon_telephone
+    data:
+      title: Mouvement — Jardin
+      message: "{{ state_attr('sensor.jardin_dernier_clip', 'objects') | join(', ') }}"
+      data:
+        video: "{{ state_attr('sensor.jardin_dernier_clip', 'clip_url') }}"
+mode: queued
+```
+
+Le téléphone doit pouvoir joindre l'adresse de RustNVR (même réseau, ou
+VPN). Les webhooks JSON reçoivent la même adresse en cochant « Clip prêt »
+(voir [Notifications](FR-Notifications)).
+
+**Recevoir les time-lapses** *(depuis la 2026.12.02)* : chaque vidéo
+prête d'un time-lapse (le quotidien, avec `rule_name` « Quotidien », ou un
+time-lapse au choix, voir [Stockage](FR-Stockage)) est publiée
+sur `rustnvr/<caméra>/timelapse` (gardé) : `rule_name`, `video` (la
+période, par exemple `2026-W50`), `path` (adresse dans RustNVR, avec
+compte), `url` (lien sans compte, seulement avec les clips des événements
+cochés) et `bytes`.
+
+```yaml
+alias: Time-lapse du jardin
+triggers:
+  - trigger: mqtt
+    topic: rustnvr/jardin/timelapse
+actions:
+  - action: notify.mobile_app_mon_telephone
+    data:
+      title: "Time-lapse {{ trigger.payload_json.rule_name }}"
+      message: "{{ trigger.payload_json.video }}"
+      data:
+        video: "{{ trigger.payload_json.url }}"
+mode: queued
 ```
 
 **Mettre toute la détection en pause** quand quelqu'un est à la maison, la
@@ -289,6 +364,26 @@ mode: single
 
 Un événement d'une autre durée : `mqtt.publish` sur
 `rustnvr/entree/event/create` avec `payload: "120"` (secondes).
+
+*(Depuis la 2026.12.02)* **Un événement qui dure tant qu'un capteur est
+allumé** : `payload: "ON"` ouvre l'événement (une caméra « Sur mouvement »
+enregistre), `payload: "OFF"` le termine ; sans `OFF`, il se termine seul
+au bout d'une heure. Pratique avec une caméra qui détecte elle-même les
+personnes (Tapo…) et l'annonce à Home Assistant :
+
+```yaml
+alias: Personne vue par la Tapo
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.tapo_personne
+    to: ["on", "off"]
+actions:
+  - action: mqtt.publish
+    data:
+      topic: rustnvr/entree/event/create
+      payload: "{{ trigger.to_state.state | upper }}"
+mode: queued
+```
 
 **Tout enregistrer quand l'alarme est armée** (« Sur mouvement » le reste du
 temps) :
@@ -347,6 +442,7 @@ n'enregistre plus tant que la détection est coupée.
 - Les noms des entités sont en français (Home Assistant ne les traduit pas).
 - Le mode d'enregistrement ne se change que pour les caméras ajoutées depuis
   l'interface (celles de `config.toml` restent comme le fichier le dit).
-- Seules « Personne » et « Dernière personne » sont des entités : les autres
-  objets reconnus sont dans le message MQTT `event`, et leur image dans
-  `rustnvr/<caméra>/<objet>/snapshot` (à déclarer soi-même comme caméra MQTT).
+- Seules « Personne », « Véhicule », « Animal » et « Dernière personne » sont
+  des entités : le détail des objets reconnus est dans le message MQTT
+  `event`, et leur image dans `rustnvr/<caméra>/<objet>/snapshot` (à
+  déclarer soi-même comme caméra MQTT).

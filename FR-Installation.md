@@ -36,6 +36,20 @@ de faible définition (le direct et la détection en sont bien plus légers).
 Les comptes se gèrent ensuite dans **Paramètres → Utilisateurs**
 ([Comptes et sécurité](FR-Comptes-et-securite)).
 
+L'interface est en français et en anglais (**Paramètres → Général →
+Langue**), et en danois depuis la 2026.12.02. Depuis la 2026.12.02, d'autres langues peuvent venir de fichiers
+de traduction : ceux livrés avec RustNVR apparaissent dans la même liste,
+sous le nom de leur langue et avec leur part traduite (un texte non traduit
+reste en anglais). Tant qu'aucune langue n'est choisie, l'interface prend
+celle du navigateur si elle existe, l'anglais sinon. Pour
+essayer ou écrire une traduction, un fichier `lang/<code>.json` posé à côté
+de `config.toml` (Docker : `/config/lang/da.json`) est lu au chargement de
+la page ; il peut aussi changer quelques mots du français ou de l'anglais
+(`lang/fr.json` avec seulement ces textes). La façon de traduire est expliquée dans
+[web/src/locales](https://github.com/Guiyomee/RustNVR/tree/main/web/src/locales)
+(en anglais). Les messages du serveur (erreurs, journal) et les noms des
+entités Home Assistant restent en français.
+
 ## Mettre à jour
 
 | Installation | Commande |

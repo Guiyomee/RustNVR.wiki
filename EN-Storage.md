@@ -50,6 +50,12 @@ With Docker, mount the share on the host, add it to `volumes` (for example
 (`sudo chown -R 1000:1000 /mnt/nas/rustnvr`), then declare `/nas`. With
 Proxmox, the `--smb` option of the install script does all that.
 
+*(Since 2026.12.02)* If RustNVR refuses the folder, the message says why:
+**the folder does not exist** (create it, RustNVR does not), **permission
+denied** (RustNVR's account, uid 1000 with Docker, may not write there:
+`chown`, or for an SMB share the mount options `uid=1000`, `gid=1000`),
+**read-only** or **disk full**.
+
 **In Home Assistant OS** (the RustNVR app), Home Assistant mounts the NAS
 (Synology, QNAP…):
 
@@ -59,6 +65,11 @@ Proxmox, the `--smb` option of the install script does all that.
 2. in RustNVR, **Settings → Storage → Add a storage destination**, kind
    « Folder / mounted NAS share », folder **`/media/nas`** (the name chosen in step 1); make it the default or pick
    it camera by camera.
+
+With the 2026.12.01 app, RustNVR cannot write to that share ("RustNVR ne
+peut pas écrire dans /media/nas"), whatever the rights given on the NAS:
+Home Assistant mounts it for its main account only. The next version of the
+app fixes that.
 
 Without a NAS, the app records to `/media/rustnvr`, Home Assistant's « Media »
 folder (not in Home Assistant's backups).
@@ -112,6 +123,39 @@ use the bucket's lifecycle rules, or a clean-up on the server.
   play and download buttons; a failure says why, with « Try again ».
   The ■ button stops a time-lapse being made, the 🗑
   button deletes a video already made.
+- **Custom time-lapses** *(since 2026.12.02)*: Detection tab, « Add a
+  time-lapse » (4 per camera), besides the daily one. Four styles:
+  - **Interval**: one picture every X seconds, minutes or hours between two
+    times; past midnight when the end is before the start (21:00 → 07:00:
+    the night starting that day); equal times: the whole day;
+  - **Same time each day**: one picture a day (seasons, building works);
+  - **Only the action**: the moments with a detection event, between two
+    times;
+  - **Whole day**: midnight to midnight, one picture every X (like the
+    daily time-lapse, but with your settings).
+
+  Each makes **one video per day, week, month, quarter, half-year or
+  year**, with its own
+  definition, speed (pictures per second) and keeping time; the editor
+  estimates the pictures, length and room. Every night, once its hours are
+  over, RustNVR takes the pictures of the day from the recordings (key
+  frames only, masks applied, low priority); the video is made on the day
+  the period ends, then the pictures are deleted. Videos are watched in the
+  Recordings tab, one tab per time-lapse. « Make… » makes a video right
+  away for a day picked: the daily time-lapse, one of the saved ones (the
+  video of that day's period, from the days gone), or a **« Made to
+  measure »** one set there and then, without saving it (stored in the « On
+  demand » tab, kept 30 days). A camera recording only on
+  motion leaves gaps: the video skips the hours without recording, the
+  editor reminds it for such a camera, and the list of videos shows
+  "N % of the hours recorded". Pictures and videos are stored in
+  `.timelapse/` of
+  the storage destination the camera records to (the NAS if it does); the
+  list shows the progress in percent while one is made. Each video ready
+  is announced to Home Assistant
+  (topic `rustnvr/<camera>/timelapse`, see [Home Assistant](EN-Home-Assistant))
+  and to JSON webhooks (« Time-lapse ready », see
+  [Notifications](EN-Notifications)).
 
 ## Backing up the configuration
 

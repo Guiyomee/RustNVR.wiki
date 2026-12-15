@@ -111,6 +111,18 @@ un chemin UDP direct (réseau local ou VPN).
   fichiers `*.ui.toml` à côté de `config.toml`, lisibles par leur seul
   propriétaire ; ils peuvent aussi venir de variables d'environnement
   (`password_env`).
+- *(Depuis la 2026.12.02)* **Les chiffrer sur le disque** : donnez une clé
+  à RustNVR par la variable d'environnement `RUSTNVR_SECRET_KEY` (16
+  caractères au moins, par exemple `openssl rand -base64 24`), ou par un
+  fichier nommé dans `RUSTNVR_SECRET_KEY_FILE` (un secret Docker). Les mots
+  de passe, jetons et phrases secrètes des `*.ui.toml` sont alors écrits
+  chiffrés (`enc:v1:…`), ceux déjà là au démarrage suivant ; `config.toml`,
+  que vous écrivez vous-même, n'est pas touché. Une copie du dossier de
+  configuration ne contient plus de mot de passe en clair. **Gardez la clé
+  ailleurs** (le fichier `.env` de Docker, `/etc/rustnvr/rustnvr.env`) : sans
+  elle, RustNVR refuse de démarrer et il faut ressaisir les mots de passe.
+  Les sauvegardes (Paramètres → Sauvegarde) les gardent en clair dans leur
+  propre chiffrement : elles se restaurent avec ou sans clé.
 - Le journal ne montre jamais un mot de passe, ni une adresse de caméra
   complète (`rtsp://hôte:port` seulement), ni l'adresse d'un webhook.
 - L'API ne renvoie jamais les chemins RTSP ni les identifiants des caméras.

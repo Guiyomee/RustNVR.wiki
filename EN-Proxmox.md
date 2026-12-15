@@ -85,6 +85,11 @@ later. If the button does not show (update made from an older version),
 reinstall the current version once, from the host:
 `pct exec <ctid> -- /usr/local/bin/rustnvr-update --version v<installed version>`.
 
+*(Since 2026.12.02)* `rustnvr-update` installs with the script of the
+downloaded version: a fix of the installation (rights of the service,
+devices) applies with that update. To reach that version, the old script
+still installs: a second `rustnvr-update` right after applies its fixes.
+
 ## Where recordings go
 
 **Container disk** (default, `--disk`).
@@ -164,7 +169,8 @@ archive and its `.sha256`:
 RUSTNVR_SOURCE=https://gitea.example.org bash -c "$(curl -fsSL https://gitea.example.org/Guiyomee/RustNVR/raw/branch/main/packaging/proxmox/rustnvr-lxc.sh)"
 ```
 
-`rustnvr-update` then uses that server by itself (`/etc/rustnvr/update.conf`).
+`rustnvr-update` then uses that server by itself (`/var/lib/rustnvr-update/update.conf` since 2026.12.02,
+`/etc/rustnvr/update.conf` before).
 
 **Without access to GitHub** (offline machine, development version):
 `--archive` installs an archive already on the host. Updates work the same

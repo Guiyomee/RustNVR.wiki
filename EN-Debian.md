@@ -31,7 +31,7 @@ shown once, kept in `/etc/rustnvr/rustnvr.env`) and starts the service. At
 the end, it checks that the interface answers and otherwise shows the last
 lines of the log.
 
-Options: `--version v2026.12.01`, `--port 8081`, `--no-start`. A port below
+Options: `--version v2026.12.02`, `--port 8081`, `--no-start`. A port below
 1024 (80, 443) works too: the service has that one right
 (`CAP_NET_BIND_SERVICE`).
 
@@ -44,6 +44,11 @@ installed by an update by hand made with the `rustnvr-update` of 2026.11.10 or
 later. If the button does not show (update made from an older version),
 reinstall the current version once, as « About » says:
 `sudo rustnvr-update --version v<installed version>`.
+
+*(Since 2026.12.02)* `rustnvr-update` installs with the script of the
+downloaded version: a fix of the installation (rights of the service,
+devices) applies with that update. To reach that version, the old script
+still installs: a second `rustnvr-update` right after applies its fixes.
 
 **Restart, stop** *(since 2026.12.01)*: **Settings → System → Restart
 RustNVR / Stop RustNVR** (administrators). RustNVR finishes its segments and

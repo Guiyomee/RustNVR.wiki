@@ -6,6 +6,11 @@ RustNVR reads IP cameras over **RTSP**, in H.264 or H.265, with their AAC or
 G.711 sound (converted to Opus). It records the stream as it is, without
 decoding it: a camera costs almost nothing to the processor.
 
+Each camera has its **page** (settings, **Detection** tab with the zones and
+the time-lapses, **Recordings** tab): a click on its tile in the overview, or
+on its name in **Cameras** (coloured, with « › » since 2026.12.02) opens
+it.
+
 ## Adding a camera
 
 **Cameras → Search the network**: RustNVR looks for ONVIF cameras and open

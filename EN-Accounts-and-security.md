@@ -105,6 +105,18 @@ a direct UDP path (local network or VPN).
 - The passwords of the cameras, MQTT and storage are in the `*.ui.toml`
   files next to `config.toml`, readable by their owner only; they can also
   come from environment variables (`password_env`).
+- *(Since 2026.12.02)* **Encrypting them on disk**: give RustNVR a key
+  through the environment variable `RUSTNVR_SECRET_KEY` (16 characters at
+  least, for example `openssl rand -base64 24`), or through a file named in
+  `RUSTNVR_SECRET_KEY_FILE` (a Docker secret). The passwords, tokens and
+  passphrases of the `*.ui.toml` files are then written encrypted
+  (`enc:v1:…`), those already there at the next start; `config.toml`,
+  which you write yourself, is not touched. A copy of the configuration
+  folder no longer holds any password in clear. **Keep the key elsewhere**
+  (Docker's `.env` file, `/etc/rustnvr/rustnvr.env`): without it, RustNVR
+  refuses to start and the passwords must be typed again. Backups
+  (Settings → Backup) keep them in clear inside their own encryption: they
+  restore with or without a key.
 - The log never shows a password, nor a full camera address
   (`rtsp://host:port` only), nor a webhook address.
 - The API never returns the RTSP paths nor the credentials of the cameras.

@@ -17,8 +17,14 @@ Elle s'active caméra par caméra : page de la caméra → onglet **Détection**
   sensibilité. Avec des zones, rien ne compte en dehors ; sans zone, toute
   l'image compte. Le nom de la zone accompagne l'événement.
 - **Masques de confidentialité** : des rectangles (fenêtre d'un voisin, rue)
-  ignorés par la détection et noircis sur les images (vignettes, captures,
-  notifications). La vidéo enregistrée, jamais réencodée, reste entière.
+  ou, *depuis la 2026.12.02*, des polygones (bouton « Polygone », puis cliquer
+  les coins et « Terminer » ; un point orange se fait glisser pour ajuster
+  un polygone, pendant le tracé comme après, ou un coin de rectangle pour le
+  redimensionner), ignorés par la détection et noircis sur les
+  images (vignettes, captures, notifications). Un polygone est noirci par
+  fines bandes horizontales qui le recouvrent toujours entièrement : sur un
+  bord en biais, le noir déborde un peu. La vidéo enregistrée, jamais
+  réencodée, reste entière.
 
 Chaque mouvement devient un **événement** : vignette, page Événements,
 timeline de la lecture, MQTT et [notifications](FR-Notifications). Un
@@ -28,6 +34,29 @@ timeline de la lecture, MQTT et [notifications](FR-Notifications). Un
 coup, par objet reconnu et par zone (après avoir choisi une caméra). Sur la
 timeline, un événement avec un objet reconnu est marqué en vert et nommé ; sa
 vignette s'affiche au survol.
+
+*(Depuis la 2026.12.02)* Un événement où l'IA a reconnu quelque chose
+porte le nom de l'objet (« Voiture », « Personne »…) au lieu de
+« Mouvement ». La page garde la caméra, la période et les types cochés d'une
+visite à l'autre, dans le même navigateur.
+
+*(Depuis la 2026.12.02)* **Supprimer beaucoup d'événements d'un coup** :
+« Supprimer des événements… » (administrateur) ouvre une fenêtre avec les
+filtres de la page, modifiables : caméra, période (les dernières heures ou
+jours, ou « plus vieux que 7 / 30 jours »), type, zone, objets reconnus. Elle
+affiche combien d'événements partiront. Avec l'IA, le type **« Mouvement
+sans détection IA »**, choisi d'office, vide le bruit (ombres, pluie,
+feuillage) en gardant les passages de personnes, de véhicules ou
+d'animaux ; « Mouvement (avec ou sans détection IA) » prend tout. Deux clics
+sur « Supprimer » ; les images partent avec, les vidéos et les événements
+en cours restent (page Vidéos pour les vidéos).
+
+*(Depuis la 2026.12.02)* **Choisir les événements un par un** :
+« Sélectionner » (administrateur) met une case sur chaque événement. Un clic
+coche l'événement au lieu d'ouvrir sa vidéo ; un trajet se coche en entier ;
+« Tout sélectionner » prend ceux affichés. « Supprimer la sélection »
+supprime les événements cochés après confirmation (1000 au plus à la fois) ;
+les événements en cours ne se cochent pas, les vidéos restent.
 
 Ombres, feuillage et pluie peuvent déclencher : baissez la sensibilité,
 dessinez des zones, ou ajoutez l'IA pour ne garder que ce qui compte.
@@ -55,6 +84,12 @@ l'onglet Détection de la caméra,
   l'IA ne voit rien (fil d'araignée devant l'objectif, insecte, ombre) ne
   fait ni notification ni événement, ni rien dans Home Assistant.
   L'enregistrement démarre quand même tout de suite.
+  *(Depuis la 2026.12.02)* En dessous, **Effacer aussi la vidéo de ces
+  mouvements** (caméra qui enregistre sur mouvement) : une fois le mouvement
+  enregistré, sa vidéo est effacée si l'IA n'y a rien reconnu. Il ne reste
+  que les enregistrements avec une personne, un véhicule ou un animal ; une
+  vidéo partagée avec un autre événement, ou dans une période protégée,
+  reste.
 
 **Programmation** *(depuis la 2026.11.08)* : dans l'onglet Détection, des
 plages (jours et heures, par exemple « tous les jours de 22:00 à 06:00 » ou
@@ -163,7 +198,9 @@ RustNVR calcule avec **ONNX Runtime**, livré avec lui : **2 à 4 fois plus
 vite** que les temps ci-dessus, avec les mêmes résultats (YOLOX-m ≈ 0,3 s
 sur un i5-6500, YOLOX-s ≈ 1,7 s sur un Raspberry Pi 4). Paramètres →
 Intelligence artificielle affiche « Calcul : CPU · ONNX Runtime ». L'image
-Docker garde pour l'instant l'ancien moteur (« CPU · tract »). ONNX Runtime
+Docker garde pour l'instant l'ancien moteur (« CPU · tract ») ; *(après
+la 2026.12.01)* Paramètres → Intelligence artificielle le signale alors par
+un avertissement, avec la marche à suivre. ONNX Runtime
 répartit chaque image sur tous les cœurs du conteneur ou du LXC : plus il en
 a, plus c'est rapide (YOLOX-m : 0,8 s avec 2 cœurs, 0,3 s avec 4). Pour en laisser un libre, sur un Raspberry Pi par exemple,
 ajoutez `RUSTNVR_AI_THREADS=3` dans `/etc/rustnvr/rustnvr.env` puis
@@ -258,6 +295,12 @@ Contribution de cddu33, essayée sur un vrai Coral USB.
      `/dev/apex_0` pour un Coral PCIe), avec la règle udev de
      `packaging/udev/60-rustnvr-coral.rules` sur l'hôte ;
    - **Debian** : `install.sh` pose la règle udev et installe libusb.
+
+   *(Depuis la 2026.12.02)* Sur Debian et Proxmox, l'installation et les
+   mises à jour donnent aussi au service l'accès aux périphériques
+   (`PrivateDevices=no`) quand un Coral est là. Avant, sans carte
+   graphique, le Coral restait en « accès refusé » : la mise à jour vers
+   cette version suivie d'un second `rustnvr-update` le corrige.
 2. **Paramètres → Intelligence artificielle → Google Coral (Edge TPU)** : le
    cadre montre les bibliothèques et les Coral vus. **Télécharger** le modèle
    SSDLite MobileDet (5,4 Mo), puis Enregistrer.
@@ -300,12 +343,34 @@ l'application Reolink (Réseau → Avancé → Réglage des ports → HTTP). Si 
 pas en 3 s, ou la refuse, l'événement prend l'image habituelle et le
 journal dit pourquoi.
 
+*(Depuis la 2026.12.02)* **Regarder de plus près ce qui bouge peu**
+(cochée par défaut) : le modèle réduit l'image avant de l'analyser, et un
+chat au fond du jardin n'y fait plus qu'une dizaine de pixels. Quand ce qui
+bouge est petit et que rien de ce que l'IA a reconnu ne le recouvre (une
+voiture garée ailleurs ne compte pas), RustNVR
+découpe un carré autour du mouvement dans le flux principal, en pleine
+définition, et le fait analyser à son tour ; ce qui y est trouvé est placé
+sur l'image entière, avec son cadre. Cela coûte une analyse de plus, dans
+ce cas seulement. Un grand mouvement (quelqu'un près de la caméra) n'est
+pas concerné. Le zoom ne regarde que là où la détection voit bouger : un
+animal assis qui bouge à peine ne déclenche pas la détection ; pour un
+animal loin de la caméra, une sensibilité élevée ou une zone dessinée
+autour de l'endroit où il passe aide.
+
 **Garder les images analysées**, puis **Rejouer l'IA** : RustNVR garde chaque
 image analysée avec ce qu'il y a trouvé, et peut rejouer une journée avec
 d'autres réglages (« Avant : rien · Maintenant : Personne 78 % »). C'est la
 bonne façon de choisir un modèle ou un seuil sur vos propres images. Une
 image se supprime seule depuis la page **Images** *(depuis la 2026.11.11)*,
 une journée entière depuis « Rejouer l'IA ».
+*(Depuis la 2026.12.02)* **Beaucoup d'images d'un coup** : page Images,
+« Supprimer des images… » (administrateur) ouvre une fenêtre avec la
+caméra, la période (dont « plus vieux que 7 / 30 jours »), le type et les
+objets, et affiche combien d'images partiront et la place qu'elles
+libèrent. Le type **« Sans détection IA »**, choisi d'office, efface les
+images où l'IA n'a rien retenu (ombres, pluie, feuillage) ; « Avec un objet
+reconnu » et « Toutes » prennent le reste. Deux clics sur « Supprimer » ;
+les événements et les vidéos restent.
 *(Depuis la 2026.12.01)* Avec **Lire les plaques**, le rejeu lit aussi la
 plaque des véhicules (« Voiture 64 % (AB123CD) »). Il la lit sur l'image
 gardée, celle du flux secondaire, plus petite : il en lit moins qu'en direct.
@@ -340,3 +405,53 @@ notifications (`{plaque}`) et dans MQTT (`plate_owner`).
 Si le fournisseur ne répond pas, l'événement est enregistré quand même, sans
 objets. Détails, mesures et carte graphique :
 [docs/AI.md](https://github.com/Guiyomee/RustNVR/blob/main/docs/AI.md).
+
+## Assistant IA (MCP) *(depuis la 2026.12.02)*
+
+Rien à voir avec la reconnaissance d'objets : le **serveur MCP** permet à un
+assistant IA (Claude Desktop, Claude Code, Home Assistant, n8n…) de
+consulter RustNVR, et selon le niveau choisi, de le piloter. Désactivé par
+défaut ; il demande des comptes (Paramètres → Utilisateurs).
+
+**Activer** : Paramètres → Intelligence artificielle → onglet **MCP**,
+interrupteur « Serveur MCP », puis le **niveau maximal** :
+
+- **Lecture** : caméras, événements, enregistrements, stockage, images ;
+  l'assistant ne modifie rien ;
+- **Action** : en plus, mettre en pause la détection ou une caméra, positions
+  PTZ, signets, protection d'une période, export d'un extrait, time-lapse,
+  événement manuel ;
+- **Administration** : en plus, journaux, réglages de détection et d'IA,
+  redémarrage d'une caméra, suppression d'événements (toujours avec un aperçu
+  d'abord).
+
+Chaque outil peut aussi être décoché un par un. Un assistant n'a jamais plus
+que le compte de son jeton : un lecteur, ou un jeton en lecture seule, ne
+fait que lire, et seulement ses caméras. Comptes, mots de passe, jetons,
+sauvegardes, mises à jour, ajout ou suppression de caméras et de stockages
+ne sont **jamais** proposés. Les actions sont notées au journal d'activité
+et listées sous « Dernières actions ».
+
+**Connecter un assistant** : créez un [jeton d'API](FR-Comptes-et-securite)
+(lecture seule conseillée). L'onglet MCP donne l'adresse et les commandes
+prêtes à copier, par exemple pour Claude Code :
+
+```sh
+claude mcp add --transport http rustnvr https://nvr.local:8080/api/v1/mcp \
+  --header "Authorization: Bearer rnvr_…"
+```
+
+Claude Desktop passe par la commande `rustnvr mcp`, qui relaie vers le
+serveur ; le jeton est lu dans une variable d'environnement :
+
+```json
+{ "mcpServers": { "rustnvr": {
+    "command": "rustnvr",
+    "args": ["mcp", "--url", "https://nvr.local:8080"],
+    "env": { "RUSTNVR_TOKEN": "rnvr_…" } } } }
+```
+
+Prévu pour le réseau local ou un VPN : ne l'ouvrez jamais sur Internet (pas
+de connecteur distant claude.ai). Les images envoyées à l'assistant sont
+réduites à « Taille des images » (1280 px par défaut) ; les vidéos n'y
+passent jamais, l'export donne un lien de téléchargement.

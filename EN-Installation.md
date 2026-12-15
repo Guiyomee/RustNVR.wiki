@@ -32,7 +32,20 @@ You need RTSP cameras in H.264 or H.265, ideally with a low-definition
 4. Choose where to record in **Settings → Storage**
    ([Recording and storage](EN-Storage)).
 
-The interface is in English and French (Settings → General → Language).
+The interface is in English and French (Settings → General → Language),
+and in Danish since 2026.12.02.
+Since 2026.12.02, other languages can come from translation files: those
+shipped with RustNVR show in the same list, under the name of their
+language and with their translated share (a text not translated stays in
+English). Until a language is chosen, the interface uses the browser's own
+language when it exists, English otherwise. To try or write a translation, a
+`lang/<code>.json` file placed next to `config.toml` (Docker:
+`/config/lang/da.json`) is read when the page loads; it can also change a
+few words of the English or French texts (`lang/en.json` with only those
+texts). How to translate is explained in
+[web/src/locales](https://github.com/Guiyomee/RustNVR/tree/main/web/src/locales).
+Messages from the server (errors, log) and the names of the Home Assistant
+entities stay in French.
 Accounts are then managed in **Settings → Users**
 ([Accounts and security](EN-Accounts-and-security)).
 

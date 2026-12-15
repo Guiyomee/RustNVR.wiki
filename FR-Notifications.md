@@ -34,6 +34,8 @@ l'image jointe. Le bouton **Essayer** envoie un message d'essai tout de suite.
 | Caméra hors ligne / rétablie | plus d'image depuis 1 minute, puis de nouveau en ligne ; *depuis la 2026.11.10*, aussi une image figée depuis 5 minutes ou masquée depuis 1 minute ([détection](FR-Detection-et-IA)) |
 | Erreur d'enregistrement | une caméra n'arrive plus à écrire (disque plein…), puis rétablie au segment suivant (*depuis la 2026.11.07*) |
 | IA en panne / rétablie | la reconnaissance d'objets a échoué 3 fois de suite (serveur d'IA arrêté, modèle illisible), puis remarche (*depuis la 2026.11.10*) |
+| Clip prêt | webhooks JSON seulement : le clip vidéo de l'événement terminé est prêt, avec son adresse `clip_url` (Paramètres → MQTT → « Clips des événements », voir [Home Assistant](FR-Home-Assistant)) (*depuis la 2026.12.02*) |
+| Time-lapse prêt | webhooks JSON seulement : une vidéo d'un time-lapse au choix est prête (`rule_name`, `video`, `path`, `url` sans compte avec les clips des événements, voir [Stockage](FR-Stockage)) (*depuis la 2026.12.02*) |
 
 Filtres : **Caméras** (aucune cochée : toutes) et **Objets** (aucun : tous
 les événements ; sinon seulement les objets reconnus cochés, sans les simples

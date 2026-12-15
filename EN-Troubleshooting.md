@@ -34,7 +34,8 @@ More details: `RUST_LOG=debug`.
   given to RustNVR speeds the conversion up.
 - « Low latency » (WebRTC) fails: it needs a direct UDP path (local network or
   VPN); the standard live view always works.
-- No live view on iPhone for now.
+- **iPhone**: the live view needs iOS 17.1 or later (since 2026.12.02;
+  before, no live view on iPhone). Not tried yet in the Home Assistant app.
 
 ## Behind a reverse proxy
 

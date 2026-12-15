@@ -4,7 +4,14 @@
 
 Multi-stage image: web interface (Node 24), program (Rust, with the built-in
 object recognition), then a minimal Debian 13 with FFmpeg. The program runs
-under an unprivileged account (uid 1000).
+under an unprivileged account (uid 1000). *(Since 2026.12.02)*
+`compose.yaml` also drops every special Linux right of the container
+(`cap_drop: ALL`) and prevents it from gaining any
+(`security_opt: no-new-privileges:true`): RustNVR does not need them, and the
+graphics card or a webcam go through groups (`group_add`), not those rights.
+The image's system is also read-only there (`read_only: true`, with `/tmp`
+in memory through `tmpfs`): RustNVR writes only to `/config` and `/data`.
+If you write your own Compose file, copy these settings.
 
 Two ways to get it:
 
@@ -25,7 +32,7 @@ docker compose up -d
 docker compose logs -f
 ```
 
-Tags: `latest` (latest version of the repository), `2026.12.01` (a released
+Tags: `latest` (latest version of the repository), `2026.12.02` (a released
 version, which no longer changes), `sha-…` (a given commit).
 
 **Portainer**: Stacks → Add stack → « Web editor », paste `compose.yaml` and

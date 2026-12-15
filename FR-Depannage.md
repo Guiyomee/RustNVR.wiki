@@ -35,7 +35,8 @@ Plus de détails : `RUST_LOG=debug`.
   relecture). Une carte graphique transmise accélère la conversion.
 - « Faible latence » (WebRTC) échoue : il faut un chemin UDP direct (réseau
   local ou VPN) ; le direct standard marche toujours.
-- Pas de direct sur iPhone pour l'instant.
+- **iPhone** : le direct demande iOS 17.1 ou plus (depuis la 2026.12.02 ;
+  avant, pas de direct sur iPhone). Pas encore essayé dans l'app Home Assistant.
 
 ## Derrière un reverse proxy
 

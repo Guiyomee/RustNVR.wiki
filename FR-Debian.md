@@ -32,7 +32,7 @@ et affiché une fois, gardé dans `/etc/rustnvr/rustnvr.env`) et démarre le
 service. À la fin, il vérifie que l'interface répond et affiche sinon les
 dernières lignes du journal.
 
-Options : `--version v2026.12.01`, `--port 8081`, `--no-start`. Un port sous
+Options : `--version v2026.12.02`, `--port 8081`, `--no-start`. Un port sous
 1024 (80, 443) marche aussi : le service a ce seul droit
 (`CAP_NET_BIND_SERVICE`).
 
@@ -46,6 +46,12 @@ faite avec le `rustnvr-update` de la 2026.11.10 ou plus récent. Si le bouton
 n'apparaît pas (mise à jour faite depuis une version plus ancienne),
 réinstallez une fois la version en place, comme À propos l'indique :
 `sudo rustnvr-update --version v<version installée>`.
+
+*(Depuis la 2026.12.02)* `rustnvr-update` installe avec le script de la
+version téléchargée : une correction de l'installation (droits du service,
+périphériques) s'applique dès cette mise à jour. Pour arriver à cette
+version, c'est encore l'ancien script qui installe : un second
+`rustnvr-update` juste après applique ses corrections.
 
 **Redémarrer, arrêter** *(depuis la 2026.12.01)* : **Paramètres →
 Système → Redémarrer RustNVR / Arrêter RustNVR** (administrateurs).
